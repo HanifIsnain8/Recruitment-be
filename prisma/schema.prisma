@@ -1,0 +1,142 @@
+generator client {
+  provider             = "prisma-client-py"
+  recursive_type_depth = 5
+  interface            = "asyncio"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String  @id @default(uuid())
+  username   String  @unique
+  email      String  @unique
+  password   String
+  isVerified Boolean @default(false)
+  role       Role    @default(USER)
+
+  profile      Profile?
+  applications Application[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Profile {
+  id          String  @id @default(uuid())
+  fullname    String?
+  address     String?
+  phoneNumber String?
+  photoUrl    String?
+  userId      String  @unique
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("profiles")
+}
+
+model Department {
+  id   String @id @default(uuid())
+  name String @unique
+
+  jobPostings JobPosting[]
+  positions   Position[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("departments")
+}
+
+model Position {
+  id           String @id @default(uuid())
+  name         String
+  departmentId String
+
+  department  Department   @relation(fields: [departmentId], references: [id])
+  jobPostings JobPosting[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([name, departmentId])
+  @@map("positions")
+}
+
+model JobPosting {
+  id               String   @id @default(uuid())
+  imageUrl         String?
+  description      String
+  minimumEducation String
+  skills           String
+  startDate        DateTime
+  endDate          DateTime
+  departmentId     String
+  positionId       String
+
+  department   Department    @relation(fields: [departmentId], references: [id])
+  position     Position      @relation(fields: [positionId], references: [id])
+  applications Application[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([departmentId])
+  @@index([positionId])
+  @@index([startDate, endDate])
+  @@map("job_postings")
+}
+
+model Application {
+  id              String            @id @default(uuid())
+  applicationDate DateTime
+  status          ApplicationStatus @default(SUBMITTED)
+  cvUrl           String
+  userId          String
+  jobPostingId    String
+
+  user       User        @relation(fields: [userId], references: [id])
+  jobPosting JobPosting  @relation(fields: [jobPostingId], references: [id])
+  interviews Interview[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, jobPostingId])
+  @@index([status])
+  @@map("applications")
+}
+
+model Interview {
+  id            String   @id @default(uuid())
+  interviewDate DateTime
+  zoomLink      String?
+  applicationId String
+
+  application Application @relation(fields: [applicationId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([interviewDate])
+  @@map("interviews")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  REVIEWED
+  REJECTED
+  ACCEPTED
+}
