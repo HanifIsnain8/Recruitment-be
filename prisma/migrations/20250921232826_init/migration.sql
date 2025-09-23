@@ -2,7 +2,10 @@
 CREATE TYPE "Role" AS ENUM ('ADMIN', 'USER');
 
 -- CreateEnum
-CREATE TYPE "ApplicationStatus" AS ENUM ('SUBMITTED', 'REVIEWED', 'REJECTED', 'ACCEPTED');
+CREATE TYPE "jobType" AS ENUM ('FULLTIME', 'CONTRACT', 'INTERN');
+
+-- CreateEnum
+CREATE TYPE "ApplicationStatus" AS ENUM ('REVIEWED', 'REJECTED', 'ACCEPTED');
 
 -- CreateTable
 CREATE TABLE "users" (
@@ -21,10 +24,10 @@ CREATE TABLE "users" (
 -- CreateTable
 CREATE TABLE "profiles" (
     "id" TEXT NOT NULL,
+    "photoUrl" TEXT,
     "fullname" TEXT,
     "address" TEXT,
     "phoneNumber" TEXT,
-    "photoUrl" TEXT,
     "userId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -58,6 +61,7 @@ CREATE TABLE "job_postings" (
     "id" TEXT NOT NULL,
     "imageUrl" TEXT,
     "description" TEXT NOT NULL,
+    "jobType" "jobType" NOT NULL,
     "minimumEducation" TEXT NOT NULL,
     "skills" TEXT NOT NULL,
     "startDate" TIMESTAMP(3) NOT NULL,
@@ -74,8 +78,9 @@ CREATE TABLE "job_postings" (
 CREATE TABLE "applications" (
     "id" TEXT NOT NULL,
     "applicationDate" TIMESTAMP(3) NOT NULL,
-    "status" "ApplicationStatus" NOT NULL DEFAULT 'SUBMITTED',
+    "status" "ApplicationStatus" NOT NULL DEFAULT 'REVIEWED',
     "cvUrl" TEXT NOT NULL,
+    "portfolioUrl" TEXT,
     "userId" TEXT NOT NULL,
     "jobPostingId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -87,8 +92,9 @@ CREATE TABLE "applications" (
 -- CreateTable
 CREATE TABLE "interviews" (
     "id" TEXT NOT NULL,
+    "zoomLink" TEXT NOT NULL,
     "interviewDate" TIMESTAMP(3) NOT NULL,
-    "zoomLink" TEXT,
+    "interviewTime" TEXT NOT NULL,
     "applicationId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,

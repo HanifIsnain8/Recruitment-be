@@ -28,10 +28,10 @@ model User {
 
 model Profile {
   id          String  @id @default(uuid())
+  photoUrl    String?
   fullname    String?
   address     String?
   phoneNumber String?
-  photoUrl    String?
   userId      String  @unique
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -74,6 +74,7 @@ model JobPosting {
   id               String   @id @default(uuid())
   imageUrl         String?
   description      String
+  jobType          jobType
   minimumEducation String
   skills           String
   startDate        DateTime
@@ -97,8 +98,9 @@ model JobPosting {
 model Application {
   id              String            @id @default(uuid())
   applicationDate DateTime
-  status          ApplicationStatus @default(SUBMITTED)
+  status          ApplicationStatus @default(REVIEWED)
   cvUrl           String
+  portfolioUrl    String?
   userId          String
   jobPostingId    String
 
@@ -116,8 +118,9 @@ model Application {
 
 model Interview {
   id            String   @id @default(uuid())
+  zoomLink      String
   interviewDate DateTime
-  zoomLink      String?
+  interviewTime String
   applicationId String
 
   application Application @relation(fields: [applicationId], references: [id])
@@ -134,8 +137,13 @@ enum Role {
   USER
 }
 
+enum jobType {
+  FULLTIME
+  CONTRACT
+  INTERN
+}
+
 enum ApplicationStatus {
-  SUBMITTED
   REVIEWED
   REJECTED
   ACCEPTED
