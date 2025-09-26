@@ -1,4 +1,3 @@
-from fastapi import HTTPException
 from fastapi.responses import JSONResponse
 
 def SuccessResponse(message: str = "Success", status_code: int = 200):
@@ -11,10 +10,10 @@ def SuccessResponse(message: str = "Success", status_code: int = 200):
     )
 
 def ErrorResponse(message: str, status_code: int = 400):
-    raise HTTPException(
+    return JSONResponse(
         status_code=status_code,
-        detail={
+        content={
             "status": "error",
-            "message": message
+            "message": message,
         }
     )

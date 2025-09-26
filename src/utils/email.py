@@ -14,7 +14,7 @@ def send_verification_email(to_email: str, token: str) -> bool:
         return False
     
     subject = "Verifikasi Email Anda - RecruitmentJobs"
-    verification_link = f"{settings.FRONTEND_URL}/verify-email?token={token}"
+    verification_link = f"{settings.FRONTEND_URL}/verify-email/{token}"
 
     html_body = f"""
     <!DOCTYPE html>
@@ -84,7 +84,7 @@ def send_verification_email(to_email: str, token: str) -> bool:
                            border-left: 4px solid #ff9800; background-color: #fff8e1;">
                     <p style="margin: 0; font-size: 12px; color: #e65100; text-align: left;">
                         <strong>⚠️ Perhatian Keamanan:</strong><br>
-                        • Link ini akan kedaluwarsa dalam 24 jam<br>
+                        • Link ini akan kedaluwarsa dalam 2 jam<br>
                         • Jika Anda tidak membuat akun ini, abaikan email ini<br>
                         • Jangan bagikan link ini kepada orang lain
                     </p>
@@ -134,5 +134,4 @@ def send_verification_email(to_email: str, token: str) -> bool:
     except Exception as e:
         logger.error(f"Unexpected error sending email to {to_email}: {e}")
         return False
-
 

@@ -21,7 +21,7 @@ class userService:
         return user
 
     async def getUserbyId(id: str):
-        user = await db.user.find_first(where={'id': id})
+        user = await db.user.find_first(where={'id': id}, include={'profile': True})
         return user
 
     async def createUser(data: RegisterRequest):

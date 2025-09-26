@@ -12,7 +12,7 @@ class UserPublic(BaseModel):
     email: EmailStr
     role: Role
     fullname: Optional[str] = None
-    photoUrl: Optional[str] = None
+    photoUrl: Optional[str] = "https://res.cloudinary.com/dzjltvftq/image/upload/v1749689234/user-front-side-with-white-background_svbkoc.jpg"
     address: Optional[str] = None
     phoneNumber: Optional[str] = None
 

@@ -65,7 +65,6 @@ class authController:
 
     async def verify_email(token: str):
         payload = decode_access_token(token)
-        print(payload)
         if not payload:
             return ErrorResponse(
                 message="Invalid or expired token",
@@ -92,3 +91,30 @@ class authController:
             message="Email verified successfully"
         )
         
+    async def resend_verification_email(email: str):
+        user = await userService.getUserbyEmail(email)
+        if not user:
+            return ErrorResponse(
+                message="User not found",
+                status_code=status.HTTP_404_NOT_FOUND
+            )
+
+        if user.isVerified:
+            return SuccessResponse(
+                message="User already verified",
+                status_code=status.HTTP_200_OK
+            )
+
+        token = create_access_token({"sub": user.id})
+        email_sent = send_verification_email(user.email, token)
+
+        if not email_sent:
+            return ErrorResponse(
+                message="Failed to send verification email",
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+        return SuccessResponse(
+            message="Verification email resent successfully"
+        )
+
