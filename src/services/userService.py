@@ -21,13 +21,13 @@ class userService:
         return user
 
     async def getUserbyId(id: str):
-        user = await db.user.find_first(where={'id': id}, include={'profile': True})
+        user = await db.user.find_first(where={'userId': id}, include={'profile': True})
         return user
 
     async def createUser(data: RegisterRequest):
         new_user = await db.user.create(
             data={
-                "id": str(uuid.uuid4()),
+                "userId": str(uuid.uuid4()),
                 "username": data.username,
                 "email": data.email,
                 "password": hash_password(data.password),
@@ -35,9 +35,9 @@ class userService:
         )
         await db.profile.create(
             data={
-                "id": str(uuid.uuid4()),
-                "userId": new_user.id,
-                "fullname": data.fullname,
+                "profileId": str(uuid.uuid4()),
+                "userId": new_user.userId,
+                "fullName": data.fullname,
                 "address": data.address,
                 "phoneNumber": data.phoneNumber,
             }
@@ -45,12 +45,12 @@ class userService:
         return new_user
 
     async def deleteUserbyId(user_id: str):
-        deleted_user = await db.user.delete(where={'id': user_id})
+        deleted_user = await db.user.delete(where={'userId': user_id})
         return deleted_user
 
     async def updateUserbyId(user_id: str, data: dict):
         updated_user = await db.user.update(
-            where={'id': user_id},
+            where={'userId': user_id},
             data=data
         )
         return updated_user

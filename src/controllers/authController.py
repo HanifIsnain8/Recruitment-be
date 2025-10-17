@@ -13,7 +13,7 @@ class authController:
         existing_user = await userService.getUserbyEmailorUsername(data.email, data.username)
         if existing_user:
             if existing_user.isVerified == False:
-                await userService.deleteUserbyId(existing_user.id)
+                await userService.deleteUserbyId(existing_user.userId)
             else:
                 return ErrorResponse(
                     message="Email or Username already exists",
@@ -21,7 +21,7 @@ class authController:
                 )
 
         user = await userService.createUser(data)
-        token = create_access_token({"sub": user.id})
+        token = create_access_token({"sub": user.userId})
         email_sent = send_verification_email(user.email, token)
 
         if not email_sent:
@@ -54,7 +54,7 @@ class authController:
                 status_code=status.HTTP_401_UNAUTHORIZED
             )
 
-        access_token = create_access_token({"sub": user.id, "role": user.role})
+        access_token = create_access_token({"sub": user.userId, "role": user.role})
         user_data = UserPublic.model_validate(user)
 
         return LoginResponse(
@@ -85,7 +85,7 @@ class authController:
                 status_code=status.HTTP_200_OK
             )
 
-        await userService.updateUserbyId(user.id, {"isVerified": True})
+        await userService.updateUserbyId(user.userId, {"isVerified": True})
 
         return SuccessResponse(
             message="Email verified successfully"
@@ -105,7 +105,7 @@ class authController:
                 status_code=status.HTTP_200_OK
             )
 
-        token = create_access_token({"sub": user.id})
+        token = create_access_token({"sub": user.userId})
         email_sent = send_verification_email(user.email, token)
 
         if not email_sent:

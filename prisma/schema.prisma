@@ -10,126 +10,164 @@ datasource db {
 }
 
 model User {
-  id         String  @id @default(uuid())
-  username   String  @unique
-  email      String  @unique
-  password   String
+  userId     String  @id @default(uuid()) @db.Uuid
+  username   String  @unique @db.VarChar(50)
+  email      String  @unique @db.VarChar(254)
+  password   String  @db.VarChar(255)
   isVerified Boolean @default(false)
   role       Role    @default(USER)
 
   profile      Profile?
   applications Application[]
+  logs         LogActivity[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
+  @@index([deletedAt])
+  @@index([isVerified])
   @@map("users")
 }
 
 model Profile {
-  id          String  @id @default(uuid())
-  photoUrl    String?
-  fullname    String?
-  address     String?
-  phoneNumber String?
-  userId      String  @unique
+  profileId   String  @id @default(uuid()) @db.Uuid
+  photoUrl    String? @db.VarChar(255)
+  fullName    String? @db.VarChar(100)
+  address     String? @db.Text
+  phoneNumber String? @db.VarChar(20)
+  userId      String  @unique @db.Uuid
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
+  @@index([deletedAt])
   @@map("profiles")
 }
 
 model Department {
-  id   String @id @default(uuid())
-  name String @unique
+  departmentId   String @id @default(uuid()) @db.Uuid
+  departmentName String @unique @db.VarChar(100)
 
-  jobPostings JobPosting[]
-  positions   Position[]
+  jobs      Job[]
+  positions Position[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
+  @@index([deletedAt])
   @@map("departments")
 }
 
 model Position {
-  id           String @id @default(uuid())
-  name         String
-  departmentId String
+  positionId   String @id @default(uuid()) @db.Uuid
+  positionName String @db.VarChar(100)
+  departmentId String @db.Uuid
 
-  department  Department   @relation(fields: [departmentId], references: [id])
-  jobPostings JobPosting[]
+  department Department @relation(fields: [departmentId], references: [departmentId], onDelete: Cascade)
+  jobs       Job[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
-  @@unique([name, departmentId])
+  @@unique([positionName, departmentId])
+  @@index([departmentId])
+  @@index([deletedAt])
   @@map("positions")
 }
 
-model JobPosting {
-  id               String   @id @default(uuid())
-  imageUrl         String?
-  description      String
-  jobType          jobType
-  minimumEducation String
-  skills           String
-  startDate        DateTime
-  endDate          DateTime
-  departmentId     String
-  positionId       String
+model Job {
+  jobId            String   @id @default(uuid()) @db.Uuid
+  imageUrl         String?  @db.VarChar(255)
+  description      String   @db.Text
+  jobType          jobType  @default(FULLTIME)
+  minimumEducation String   @db.VarChar(50)
+  skills           String   @db.Text
+  startDate        DateTime @db.Date
+  endDate          DateTime @db.Date
+  departmentId     String   @db.Uuid
+  positionId       String   @db.Uuid
 
-  department   Department    @relation(fields: [departmentId], references: [id])
-  position     Position      @relation(fields: [positionId], references: [id])
+  department   Department    @relation(fields: [departmentId], references: [departmentId], onDelete: Cascade)
+  position     Position      @relation(fields: [positionId], references: [positionId], onDelete: Cascade)
   applications Application[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
   @@index([departmentId])
   @@index([positionId])
+  @@index([jobType])
   @@index([startDate, endDate])
-  @@map("job_postings")
+  @@index([deletedAt])
+  @@map("jobs")
 }
 
 model Application {
-  id              String            @id @default(uuid())
-  applicationDate DateTime
+  applicationId   String            @id @default(uuid()) @db.Uuid
+  applicationDate DateTime          @db.Date
   status          ApplicationStatus @default(REVIEWED)
-  cvUrl           String
-  portfolioUrl    String?
-  userId          String
-  jobPostingId    String
+  cvUrl           String            @db.VarChar(255)
+  portfolioUrl    String?           @db.VarChar(255)
+  userId          String            @db.Uuid
+  jobId           String            @db.Uuid
 
-  user       User        @relation(fields: [userId], references: [id])
-  jobPosting JobPosting  @relation(fields: [jobPostingId], references: [id])
+  user       User        @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  job        Job         @relation(fields: [jobId], references: [jobId], onDelete: Cascade)
   interviews Interview[]
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
-  @@unique([userId, jobPostingId])
+  @@unique([userId, jobId])
+  @@index([userId])
+  @@index([jobId])
   @@index([status])
+  @@index([deletedAt])
   @@map("applications")
 }
 
 model Interview {
-  id            String   @id @default(uuid())
-  zoomLink      String
-  interviewDate DateTime
-  interviewTime String
-  applicationId String
+  interviewId   String   @id @default(uuid()) @db.Uuid
+  zoomLink      String   @db.VarChar(255)
+  interviewDate DateTime @db.Date
+  interviewTime DateTime @db.Time
+  applicationId String   @db.Uuid
 
-  application Application @relation(fields: [applicationId], references: [id])
+  application Application @relation(fields: [applicationId], references: [applicationId], onDelete: Cascade)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([applicationId])
+  @@index([interviewDate])
+  @@index([deletedAt])
+  @@map("interviews")
+}
+
+model LogActivity {
+  logId    String    @id @default(uuid()) @db.Uuid
+  userId   String?   @db.Uuid
+  entity   String    @db.VarChar(100)
+  entityId String    @db.Uuid
+  action   LogAction
+
+  user User? @relation(fields: [userId], references: [userId], onDelete: SetNull)
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 
-  @@index([interviewDate])
-  @@map("interviews")
+  @@index([userId])
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("log_activities")
 }
 
 enum Role {
@@ -147,4 +185,10 @@ enum ApplicationStatus {
   REVIEWED
   REJECTED
   ACCEPTED
+}
+
+enum LogAction {
+  CREATE
+  UPDATE
+  DELETE
 }

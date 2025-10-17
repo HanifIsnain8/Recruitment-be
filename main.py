@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from src.config.database import db
-from src.routes import authRoute
+from src.routes import authRoute, jobRoute
 
 app = FastAPI()
 
@@ -17,3 +17,4 @@ def read_root():
     return {"message": "it works!"}
 
 app.include_router(authRoute.router)
+app.include_router(jobRoute.router)
