@@ -67,6 +67,6 @@ class jobService:
                 "position": True
             }
         )
-        if not deletedJob:
+        if not deletedJob or deletedJob.deletedAt is not None:
             return None
         return JobData.model_validate(deletedJob)

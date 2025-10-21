@@ -1,19 +1,25 @@
 from fastapi.responses import JSONResponse
+from fastapi import status
+from fastapi.encoders import jsonable_encoder
+from src.schemas.responseSchema import SuccessResponse, ErrorResponse
 
-def SuccessResponse(message: str = "Success", status_code: int = 200):
+def successResponse(message: str, data=None, status_code: int = status.HTTP_200_OK):
+    encoded_data = jsonable_encoder(data)
     return JSONResponse(
         status_code=status_code,
-        content={
-            "status": "success",
-            "message": message,
-        }
+        content=SuccessResponse(
+            status="success",
+            message=message,
+            data=encoded_data
+        ).dict(exclude_none=True)
     )
 
-def ErrorResponse(message: str, status_code: int = 400):
+
+def errorResponse(message: str, status_code: int = status.HTTP_500_INTERNAL_SERVER_ERROR):
     return JSONResponse(
         status_code=status_code,
-        content={
-            "status": "error",
-            "message": message,
-        }
+        content=ErrorResponse(
+            status="error",
+            message=message
+        ).dict()
     )

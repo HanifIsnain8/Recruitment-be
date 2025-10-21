@@ -1,9 +1,16 @@
-from typing import Any, Optional, Generic, TypeVar
-from pydantic import BaseModel
+from typing import Generic, TypeVar, Optional
+from pydantic import BaseModel, Field
 
 T = TypeVar("T")
 
-class ResponseSchema(BaseModel, Generic[T]):
-    status: str
+class SuccessResponse(BaseModel, Generic[T]):
+    status: str = Field(..., example="success")
     message: str
     data: Optional[T] = None
+
+
+
+class ErrorResponse(BaseModel):
+    status: str = Field(..., example="error")
+    message: str
+

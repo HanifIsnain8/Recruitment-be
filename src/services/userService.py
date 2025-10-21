@@ -8,20 +8,20 @@ class userService:
     async def getUserbyEmailorUsername(email: str, username: str):
         user = await db.user.find_first(
             where={
-                'OR': [
-                    {'email': email},
-                    {'username': username}
+                "OR": [
+                    {"email": email},
+                    {"username": username}
                 ]
             }
         )
         return user
 
     async def getUserbyEmail(email: str):
-        user = await db.user.find_first(where={'email': email}, include={'profile': True})
+        user = await db.user.find_first(where={"email": email}, include={"profile": True})
         return user
 
     async def getUserbyId(id: str):
-        user = await db.user.find_first(where={'userId': id}, include={'profile': True})
+        user = await db.user.find_first(where={"userId": id}, include={"profile": True})
         return user
 
     async def createUser(data: RegisterRequest):
@@ -45,12 +45,12 @@ class userService:
         return new_user
 
     async def deleteUserbyId(user_id: str):
-        deleted_user = await db.user.delete(where={'userId': user_id})
+        deleted_user = await db.user.delete(where={"userId": user_id})
         return deleted_user
 
     async def updateUserbyId(user_id: str, data: dict):
         updated_user = await db.user.update(
-            where={'userId': user_id},
+            where={"userId": user_id},
             data=data
         )
         return updated_user
