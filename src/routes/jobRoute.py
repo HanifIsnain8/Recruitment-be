@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from src.schemas.responseSchema import SuccessResponse, ErrorResponse
 from src.schemas.jobSchema import JobCreate, JobUpdate, JobData
 from src.controllers.jobController import jobController
@@ -25,11 +25,15 @@ async def create_job(job: JobCreate):
     status_code=status.HTTP_200_OK,
     responses={
         200: {"model": SuccessResponse[list[JobData]], "description": "Jobs retrieved successfully"},
+        404: {"model": ErrorResponse, "description": "No jobs found"},
         500: {"model": ErrorResponse, "description": "Internal Server Error"},
     },
 )
-async def get_all_jobs():
-    return await jobController.getAllJobs()
+async def get_all_jobs(
+    departmentId: str | None = Query(None, description="Filter jobs by department ID"),
+    positionId: str | None = Query(None, description="Filter jobs by position ID")
+):
+    return await jobController.getAllJobs(departmentId, positionId)
 
 @router.get(
     "/{job_id}",

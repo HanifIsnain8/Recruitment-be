@@ -15,9 +15,18 @@ class jobController:
         except Exception as e:
             return errorResponse(str(e))
 
-    async def getAllJobs():
+    async def getAllJobs(departmentId: str = None, positionId: str = None):
         try:
-            jobs = await jobService.getAllJobs()
+            filter = {
+                "departmentId": departmentId,
+                "positionId": positionId
+            }
+            filter = {k: v for k, v in filter.items() if v is not None}
+            jobs = await jobService.getAllJobs(filter)
+            if not jobs:
+                return errorResponse(
+                    message="No jobs found",
+                    status_code=status.HTTP_404_NOT_FOUND)
             return successResponse(
                 message="Jobs retrieved successfully",
                 data=jobs,

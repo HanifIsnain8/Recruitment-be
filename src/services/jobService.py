@@ -14,14 +14,18 @@ class jobService:
         )
         return JobData.model_validate(newJob)
 
-    async def getAllJobs():
+    async def getAllJobs(filter: dict):
+        where_clause = {"deletedAt": None}
+        where_clause.update(filter)
         jobsList = await db.job.find_many(
-            where={"deletedAt": None},
+            where=where_clause,
             include={
                 "department": True,
                 "position": True
             }
         )
+        if not jobsList:
+            return None
         return [JobData.model_validate(job) for job in jobsList]
 
     async def getJobById(job_id: str):
