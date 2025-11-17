@@ -1,58 +1,91 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from enum import Enum
 from datetime import datetime
 from typing import Optional, List
+from src.schemas.applicationSchema import ApplicationData
+from src.schemas.userSchema import UserWithProfile
 
+# Enums
 class JobType(str, Enum):
     FULLTIME = "FULLTIME"
     CONTRACT = "CONTRACT"
     INTERN = "INTERN"
 
-class DepartmentBase(BaseModel):
+class SalaryType(str, Enum):
+    NEGOTIABLE = "NEGOTIABLE"
+    FIXED = "FIXED"
+
+class ExperienceLevel(str, Enum):
+    FRESGRADUATE = "FRESGRADUATE"
+    LESS_THAN_1_YEAR = "LESS_THAN_1_YEAR"
+    ONE_TO_THREE_YEARS = "ONE_TO_THREE_YEARS"
+    MORE_THAN_3_YEARS = "MORE_THAN_3_YEARS"
+
+# Base config
+class ORMBase(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+# Department & Position
+class DepartmentBase(ORMBase):
     departmentId: str
     departmentName: str
 
-    class Config:
-        from_attributes = True
-
-class PositionBase(BaseModel):
+class PositionBase(ORMBase):
     positionId: str
     positionName: str
 
-    class Config:
-        from_attributes = True
-
+# Job Models
 class JobBase(BaseModel):
-    imageUrl: str | None = None
+    title: str
     description: str
-    jobType: JobType
-    minimumEducation: str
-    skills: str
+    responsibilities: str
+    benefits: str
     startDate: datetime
     endDate: datetime
+    jobType: JobType
+    salaryType: SalaryType
+    experienceLevel: ExperienceLevel
+    skills: List[str] = []
+    benefitsList: List[str] = []
 
 class JobCreate(JobBase):
     departmentId: str
     positionId: str
 
-class JobUpdate(JobBase):
-    imageUrl: Optional[str] = None
+class JobUpdate(BaseModel):
+    title: Optional[str] = None
     description: Optional[str] = None
-    jobType: Optional[JobType] = None
-    minimumEducation: Optional[str] = None
-    skills: Optional[str] = None
+    responsibilities: Optional[str] = None
+    benefits: Optional[str] = None
     startDate: Optional[datetime] = None
     endDate: Optional[datetime] = None
+    jobType: Optional[JobType] = None
+    salaryType: Optional[SalaryType] = None
+    experienceLevel: Optional[ExperienceLevel] = None
+    skills: Optional[List[str]] = None
+    benefitsList: Optional[List[str]] = None
     departmentId: Optional[str] = None
     positionId: Optional[str] = None
 
-class JobData(JobBase):
+class JobData(JobBase, ORMBase):
     jobId: str
     createdAt: datetime
     updatedAt: datetime
     department: DepartmentBase
     position: PositionBase
 
-    class Config:
-        from_attributes = True
-    
+# Application Models (simplified)
+class ApplicationDataSimple(ORMBase):
+    applicationId: str
+    applicationDate: datetime
+    status: str
+    motivationUrl: Optional[str] = None
+    cvUrl: Optional[str] = None
+    portfolioUrl: Optional[str] = None
+
+# Job with Applications
+class JobAppliedData(JobBase, ORMBase):
+    jobId: str
+    department: DepartmentBase
+    position: PositionBase
+    applications: Optional[List[ApplicationDataSimple]] = None

@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Depends, status
 from src.schemas.responseSchema import SuccessResponse, ErrorResponse
-from src.schemas.jobSchema import JobCreate, JobUpdate, JobData
+from src.schemas.jobSchema import JobCreate, JobUpdate, JobData,JobAppliedData
 from src.controllers.jobController import jobController
-from fastapi import status
+from typing import List
+from src.middlewares.authMiddleware import admin_required, applicant_required
 
 router = APIRouter(prefix="/api/jobs", tags=["Jobs"])
 
@@ -34,6 +35,19 @@ async def get_all_jobs(
     positionId: str | None = Query(None, description="Filter jobs by position ID")
 ):
     return await jobController.getAllJobs(departmentId, positionId)
+
+@router.get(
+    "/applied/me",
+    response_model=SuccessResponse[list[JobAppliedData]],
+    status_code=status.HTTP_200_OK,
+    responses={
+        200: {"model": SuccessResponse[list[JobData]], "description": "Applied jobs retrieved successfully"},
+        404: {"model": ErrorResponse, "description": "No applied jobs found"},
+        500: {"model": ErrorResponse, "description": "Internal Server Error"},
+    },
+)
+async def get_jobs_user_applied(current_user=Depends(applicant_required)):
+    return await jobController.getJobsUserApplied(current_user.userId)
 
 @router.get(
     "/{job_id}",

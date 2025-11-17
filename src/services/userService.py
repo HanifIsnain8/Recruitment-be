@@ -1,6 +1,5 @@
 from src.config.database import db
 from src.schemas.authSchema import RegisterRequest
-from src.schemas.userSchema import UserPublic
 import uuid
 from src.utils.hash import hash_password
 
@@ -14,14 +13,20 @@ class userService:
                 ]
             }
         )
+        if not user:
+            return None
         return user
 
     async def getUserbyEmail(email: str):
         user = await db.user.find_first(where={"email": email}, include={"profile": True})
+        if not user:
+            return None
         return user
 
     async def getUserbyId(id: str):
         user = await db.user.find_first(where={"userId": id}, include={"profile": True})
+        if not user:
+            return None
         return user
 
     async def createUser(data: RegisterRequest):
@@ -44,13 +49,45 @@ class userService:
         )
         return new_user
 
+    async def getAllUsers():
+        users = await db.user.find_many(
+            where={
+                "role" : "APPLICANT",
+                "deletedAt": None},
+            include={"profile": True})
+        return users
+
     async def deleteUserbyId(user_id: str):
         deleted_user = await db.user.delete(where={"userId": user_id})
         return deleted_user
 
     async def updateUserbyId(user_id: str, data: dict):
-        updated_user = await db.user.update(
+        user_fields = {}
+        profile_fields = {}
+
+        user_allowed = ["username"]
+        profile_allowed = ["fullName", "address", "phoneNumber"]
+
+        for key, value in data.items():
+            if key in user_allowed:
+                user_fields[key] = value
+            elif key in profile_allowed:
+                profile_fields[key] = value
+
+        if user_fields:
+            await db.user.update(
+                where={"userId": user_id},
+                data=user_fields
+            )
+
+        if profile_fields:
+            await db.profile.update_many(
+                where={"userId": user_id},
+                data=profile_fields
+            )
+
+        updated_user = await db.user.find_first(
             where={"userId": user_id},
-            data=data
+            include={"profile": True}
         )
         return updated_user

@@ -12,7 +12,7 @@ class jobService:
                 "position": True
             }
         )
-        return JobData.model_validate(newJob)
+        return newJob
 
     async def getAllJobs(filter: dict):
         where_clause = {"deletedAt": None}
@@ -26,7 +26,7 @@ class jobService:
         )
         if not jobsList:
             return None
-        return [JobData.model_validate(job) for job in jobsList]
+        return jobsList
 
     async def getJobById(job_id: str):
         job = await db.job.find_first(
@@ -41,7 +41,7 @@ class jobService:
         )
         if not job:
             return None
-        return JobData.model_validate(job)
+        return job
 
     async def updateJob(job_id: str, job: JobUpdate):
         updatedJob = await db.job.update(
@@ -56,7 +56,7 @@ class jobService:
         )
         if not updatedJob:
             return None
-        return JobData.model_validate(updatedJob)
+        return updatedJob
 
     async def deleteJob(job_id: str):
         deletedJob = await db.job.update(
@@ -71,6 +71,30 @@ class jobService:
                 "position": True
             }
         )
-        if not deletedJob or deletedJob.deletedAt is not None:
+        return deletedJob
+    
+    async def getJobsUserApplied(user_id: str):
+        jobsList = await db.job.find_many(
+            where={
+                "applications": {
+                    "some": {
+                        "userId": user_id,
+                        "deletedAt": None
+                    }
+                },
+                "deletedAt": None
+            },
+            include={
+                "department": True,
+                "position": True,
+                "applications": {
+                    "where": {
+                        "userId": user_id,
+                        "deletedAt": None
+                    },
+                }
+            }
+        )
+        if not jobsList:
             return None
-        return JobData.model_validate(deletedJob)
+        return jobsList

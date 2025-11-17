@@ -15,18 +15,20 @@ model User {
   email      String  @unique @db.VarChar(254)
   password   String  @db.VarChar(255)
   isVerified Boolean @default(false)
-  role       Role    @default(USER)
+  role       Role    @default(APPLICANT)
 
   profile      Profile?
   applications Application[]
+  employee     Employee?
   logs         LogActivity[]
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @db.Timestamptz()
+  updatedAt DateTime  @updatedAt @db.Timestamptz()
+  deletedAt DateTime? @db.Timestamptz()
 
   @@index([deletedAt])
   @@index([isVerified])
+  @@index([role])
   @@map("users")
 }
 
@@ -40,12 +42,37 @@ model Profile {
 
   user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @db.Timestamptz()
+  updatedAt DateTime  @updatedAt @db.Timestamptz()
+  deletedAt DateTime? @db.Timestamptz()
 
   @@index([deletedAt])
   @@map("profiles")
+}
+
+model Employee {
+  employeeId     String   @id @default(uuid()) @db.Uuid
+  employeeNumber String   @unique @db.VarChar(20)
+  departmentId   String   @db.Uuid
+  positionId     String   @db.Uuid
+  joinDate       DateTime @db.Date
+  employmentType JobType  @default(FULLTIME)
+  userId         String   @unique @db.Uuid
+
+  department Department @relation(fields: [departmentId], references: [departmentId], onDelete: Restrict)
+  position   Position   @relation(fields: [positionId], references: [positionId], onDelete: Restrict)
+  user       User       @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  createdAt DateTime  @default(now()) @db.Timestamptz()
+  updatedAt DateTime  @updatedAt @db.Timestamptz()
+  deletedAt DateTime? @db.Timestamptz()
+
+  @@index([userId])
+  @@index([departmentId])
+  @@index([positionId])
+  @@index([employeeNumber])
+  @@index([deletedAt])
+  @@map("employees")
 }
 
 model Department {
@@ -54,10 +81,11 @@ model Department {
 
   jobs      Job[]
   positions Position[]
+  employees Employee[]
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @db.Timestamptz()
+  updatedAt DateTime  @updatedAt @db.Timestamptz()
+  deletedAt DateTime? @db.Timestamptz()
 
   @@index([deletedAt])
   @@map("departments")
@@ -70,10 +98,11 @@ model Position {
 
   department Department @relation(fields: [departmentId], references: [departmentId], onDelete: Cascade)
   jobs       Job[]
+  employees  Employee[]
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @db.Timestamptz()
+  updatedAt DateTime  @updatedAt @db.Timestamptz()
+  deletedAt DateTime? @db.Timestamptz()
 
   @@unique([positionName, departmentId])
   @@index([departmentId])
@@ -82,24 +111,28 @@ model Position {
 }
 
 model Job {
-  jobId            String   @id @default(uuid()) @db.Uuid
-  imageUrl         String?  @db.VarChar(255)
-  description      String   @db.Text
-  jobType          jobType  @default(FULLTIME)
-  minimumEducation String   @db.VarChar(50)
-  skills           String   @db.Text
-  startDate        DateTime @db.Date
-  endDate          DateTime @db.Date
-  departmentId     String   @db.Uuid
-  positionId       String   @db.Uuid
+  jobId            String          @id @default(uuid()) @db.Uuid
+  title            String          @db.VarChar(255)
+  description      String          @db.Text
+  responsibilities String          @db.Text
+  benefits         String          @db.Text
+  startDate        DateTime        @default(now()) @db.Timestamptz()
+  endDate          DateTime        @db.Timestamptz()
+  jobType          JobType         @default(FULLTIME)
+  salaryType       SalaryType      @default(NEGOTIABLE)
+  experienceLevel  ExperienceLevel @default(FRESGRADUATE)
+  skills           String[]
+  benefitsList     String[]
+  departmentId     String          @db.Uuid
+  positionId       String          @db.Uuid
 
   department   Department    @relation(fields: [departmentId], references: [departmentId], onDelete: Cascade)
   position     Position      @relation(fields: [positionId], references: [positionId], onDelete: Cascade)
   applications Application[]
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @db.Timestamptz()
+  updatedAt DateTime  @updatedAt @db.Timestamptz()
+  deletedAt DateTime? @db.Timestamptz()
 
   @@index([departmentId])
   @@index([positionId])
@@ -111,25 +144,29 @@ model Job {
 
 model Application {
   applicationId   String            @id @default(uuid()) @db.Uuid
-  applicationDate DateTime          @db.Date
-  status          ApplicationStatus @default(REVIEWED)
-  cvUrl           String            @db.VarChar(255)
+  applicationDate DateTime          @default(now()) @db.Timestamptz()
+  status          ApplicationStatus @default(APPLIED)
+  motivationUrl   String?           @db.VarChar(255)
+  cvUrl           String?           @db.VarChar(255)
   portfolioUrl    String?           @db.VarChar(255)
+  reasonRejection String?           @db.Text
   userId          String            @db.Uuid
   jobId           String            @db.Uuid
 
   user       User        @relation(fields: [userId], references: [userId], onDelete: Cascade)
   job        Job         @relation(fields: [jobId], references: [jobId], onDelete: Cascade)
   interviews Interview[]
+  offer      Offer?
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @db.Timestamptz()
+  updatedAt DateTime  @updatedAt @db.Timestamptz()
+  deletedAt DateTime? @db.Timestamptz()
 
   @@unique([userId, jobId])
   @@index([userId])
   @@index([jobId])
   @@index([status])
+  @@index([applicationDate])
   @@index([deletedAt])
   @@map("applications")
 }
@@ -143,14 +180,31 @@ model Interview {
 
   application Application @relation(fields: [applicationId], references: [applicationId], onDelete: Cascade)
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
+  createdAt DateTime  @default(now()) @db.Timestamptz()
+  updatedAt DateTime  @updatedAt @db.Timestamptz()
+  deletedAt DateTime? @db.Timestamptz()
 
   @@index([applicationId])
   @@index([interviewDate])
   @@index([deletedAt])
   @@map("interviews")
+}
+
+model Offer {
+  offerId       String      @id @default(uuid()) @db.Uuid
+  applicationId String      @unique @db.Uuid
+  status        OfferStatus @default(PENDING)
+
+  application Application @relation(fields: [applicationId], references: [applicationId], onDelete: Cascade)
+
+  createdAt DateTime  @default(now()) @db.Timestamptz()
+  updatedAt DateTime  @updatedAt @db.Timestamptz()
+  deletedAt DateTime? @db.Timestamptz()
+
+  @@index([applicationId])
+  @@index([status])
+  @@index([deletedAt])
+  @@map("offers")
 }
 
 model LogActivity {
@@ -162,26 +216,41 @@ model LogActivity {
 
   user User? @relation(fields: [userId], references: [userId], onDelete: SetNull)
 
-  createdAt DateTime @default(now())
+  createdAt DateTime @default(now()) @db.Timestamptz()
 
   @@index([userId])
   @@index([entity, entityId])
   @@index([createdAt])
+  @@index([action])
   @@map("log_activities")
 }
 
 enum Role {
   ADMIN
-  USER
+  APPLICANT
+  EMPLOYEE
 }
 
-enum jobType {
+enum JobType {
   FULLTIME
   CONTRACT
   INTERN
 }
 
+enum SalaryType {
+  NEGOTIABLE
+  FIXED
+}
+
+enum ExperienceLevel {
+  FRESGRADUATE
+  LESS_THAN_1_YEAR
+  ONE_TO_THREE_YEARS
+  MORE_THAN_3_YEARS
+}
+
 enum ApplicationStatus {
+  APPLIED
   REVIEWED
   REJECTED
   ACCEPTED
@@ -191,4 +260,10 @@ enum LogAction {
   CREATE
   UPDATE
   DELETE
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
 }

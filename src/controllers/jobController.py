@@ -1,4 +1,4 @@
-from src.schemas.jobSchema import JobCreate, JobUpdate, JobData
+from src.schemas.jobSchema import JobCreate, JobUpdate, JobData, JobAppliedData
 from src.services.jobService import jobService
 from src.utils.response import successResponse, errorResponse
 from fastapi import status
@@ -10,7 +10,7 @@ class jobController:
             new_job = await jobService.createJob(job)
             return successResponse(
                 message="Job created successfully",
-                data =new_job,
+                data =JobData.model_validate(new_job),
                 status_code=status.HTTP_201_CREATED)
         except Exception as e:
             return errorResponse(str(e))
@@ -29,10 +29,11 @@ class jobController:
                     status_code=status.HTTP_404_NOT_FOUND)
             return successResponse(
                 message="Jobs retrieved successfully",
-                data=jobs,
+                data=[JobData.model_validate(job) for job in jobs],
                 status_code=status.HTTP_200_OK)
         except Exception as e:
             return errorResponse(str(e))
+
 
     async def getJobById(job_id: str):
         try:
@@ -43,7 +44,7 @@ class jobController:
                     status_code=status.HTTP_404_NOT_FOUND)
             return successResponse(
                 message="Job retrieved successfully",
-                data=job,
+                data=JobData.model_validate(job),
                 status_code=status.HTTP_200_OK)
         except Exception as e:
             return errorResponse(str(e))
@@ -57,7 +58,7 @@ class jobController:
                     status_code=status.HTTP_404_NOT_FOUND)
             return successResponse(
                 message="Job updated successfully",
-                data=updated_job,
+                data=JobData.model_validate(updated_job),
                 status_code=status.HTTP_200_OK)
         except Exception as e:
             return errorResponse(str(e))
@@ -71,7 +72,21 @@ class jobController:
                     status_code=status.HTTP_404_NOT_FOUND)
             return successResponse(
                 message="Job deleted successfully",
-                data=deleted_job,
+                data=JobData.model_validate(deleted_job),
+                status_code=status.HTTP_200_OK)
+        except Exception as e:
+            return errorResponse(str(e))
+        
+    async def getJobsUserApplied(user_id: str):
+        try:
+            jobs = await jobService.getJobsUserApplied(user_id)
+            if not jobs:
+                return errorResponse(
+                    message="No applied jobs found for the user",
+                    status_code=status.HTTP_404_NOT_FOUND)
+            return successResponse(
+                message="Applied jobs retrieved successfully",
+                data=[JobAppliedData.model_validate(job) for job in jobs],
                 status_code=status.HTTP_200_OK)
         except Exception as e:
             return errorResponse(str(e))

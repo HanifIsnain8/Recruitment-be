@@ -1,5 +1,5 @@
 from fastapi.responses import JSONResponse
-from fastapi import status
+from fastapi import status, HTTPException
 from fastapi.encoders import jsonable_encoder
 from src.schemas.responseSchema import SuccessResponse, ErrorResponse
 

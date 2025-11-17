@@ -96,7 +96,7 @@ class authController:
     async def resend_verification_email(email: str):
         user = await userService.getUserbyEmail(email)
         if not user:
-            return ErrorResponse(
+            return errorResponse(
                 message="User not found",
                 status_code=status.HTTP_404_NOT_FOUND
             )

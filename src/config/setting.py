@@ -11,6 +11,11 @@ class Settings(BaseSettings):
     MAIL_USERNAME: str
     MAIL_PASSWORD: str
     FRONTEND_URL: str
+    BACKEND_URL: str
+    CLOUDINARY_CLOUD_NAME: str
+    CLOUDINARY_API_KEY: str
+    CLOUDINARY_API_SECRET: str
+    CLOUDINARY_FOLDER: str
 
     class Config:
         env_file = ".env"

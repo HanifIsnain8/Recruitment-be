@@ -1,6 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from src.config.database import db
-from src.routes import authRoute, jobRoute
+from src.routes import authRoute, jobRoute, userRoute, departmentRoute, positionRoute, applicationRoute
+from fastapi.exceptions import HTTPException
+from src.schemas.responseSchema import ErrorResponse
+from fastapi.responses import JSONResponse
 
 app = FastAPI()
 
@@ -12,9 +15,24 @@ async def startup():
 async def shutdown():
     await db.disconnect()
 
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    return JSONResponse(
+        status_code=exc.status_code,
+        content=ErrorResponse(
+            status="error",
+            message=exc.detail
+        ).dict()
+    )
+
+
 @app.get("/")
 def read_root():
     return {"message": "it works!"}
 
 app.include_router(authRoute.router)
+app.include_router(userRoute.router)
+app.include_router(departmentRoute.router)
+app.include_router(positionRoute.router)
 app.include_router(jobRoute.router)
+app.include_router(applicationRoute.router)
