@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Request
 from src.config.database import db
-from src.routes import authRoute, jobRoute, userRoute, departmentRoute, positionRoute, applicationRoute
+from src.routes import authRoute, jobRoute, userRoute, departmentRoute, positionRoute, applicationRoute, interviewRoute
 from fastapi.exceptions import HTTPException
 from src.schemas.responseSchema import ErrorResponse
 from fastapi.responses import JSONResponse
@@ -36,3 +36,4 @@ app.include_router(departmentRoute.router)
 app.include_router(positionRoute.router)
 app.include_router(jobRoute.router)
 app.include_router(applicationRoute.router)
+app.include_router(interviewRoute.router)   

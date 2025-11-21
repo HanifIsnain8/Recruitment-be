@@ -31,7 +31,7 @@ async def create_Application(
 @router.get(
     "",
     response_model=SuccessResponse[List[ApplicationData]],
-    status_code=status.HTTP_200_OK
+    status_code=status.HTTP_200_OK,
 )
 async def get_All_Applications(
         jobId: str | None = None,

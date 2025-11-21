@@ -22,7 +22,7 @@ class authController:
 
         user = await userService.createUser(data)
         token = create_access_token({"sub": user.userId})
-        email_sent = send_verification_email(user.email, token)
+        email_sent = await send_verification_email(user.email, token)
 
         if not email_sent:
             return errorResponse(

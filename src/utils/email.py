@@ -6,7 +6,7 @@ from src.config.setting import settings
 
 logger = logging.getLogger(__name__)
 
-def send_verification_email(to_email: str, token: str) -> bool:
+async def send_verification_email(to_email: str, token: str) -> bool:
     """Send email verification with improved HTML template and error handling"""
     
     if not to_email or not token:
@@ -135,3 +135,120 @@ def send_verification_email(to_email: str, token: str) -> bool:
         logger.error(f"Unexpected error sending email to {to_email}: {e}")
         return False
 
+
+async def send_interview_schedule_email(to_email: str,fullname: str,  interview_link: str, interview_date: str, interview_time: str) -> bool:
+    """Send interview schedule email with error handling"""
+    
+    if not to_email or not interview_link or not interview_date or not interview_time:
+        logger.error("Email or interview details are missing")
+        return False
+    
+    subject = "Jadwal Wawancara Anda - RecruitmentJobs"
+
+    html_body = f"""
+    <html>
+    <body>
+        <h2>Halo {fullname},</h2>
+        <p>Selamat! Anda telah dijadwalkan untuk wawancara melalui Zoom.</p>
+        <p><strong>Detail Wawancara:</strong></p>
+        <ul>
+            <li><strong>Tanggal:</strong> {interview_date}</li>
+            <li><strong>Waktu:</strong> {interview_time}</li>
+            <li><strong>Link Zoom:</strong> <a href="{interview_link}">{interview_link}</a></li>
+        </ul>
+        <p>Silakan klik link di atas untuk bergabung pada waktu yang telah ditentukan.</p>
+        <p>Semoga sukses!</p>
+        <p>Salam,<br>Tim RecruitmentJobs</p>
+    </body>
+    </html>
+    """
+
+    try:
+        msg = MIMEText(html_body, "html")
+        msg["Subject"] = subject
+        msg["From"] = f"RecruitmentJobs <{settings.MAIL_USERNAME}>"
+        msg["To"] = to_email
+
+        with smtplib.SMTP(settings.MAIL_SERVER, settings.MAIL_PORT, timeout=30) as server:
+            server.starttls()
+            server.login(settings.MAIL_USERNAME, settings.MAIL_PASSWORD)
+            server.sendmail(settings.MAIL_USERNAME, [to_email], msg.as_string())
+        
+        logger.info(f"Interview schedule email sent successfully to {to_email}")
+        return True
+    except smtplib.SMTPAuthenticationError:
+        logger.error(f"SMTP authentication failed for {to_email}")
+        return False
+    except smtplib.SMTPRecipientsRefused:
+        logger.error(f"Recipient refused: {to_email}")
+        return False
+    except smtplib.SMTPServerDisconnected:
+        logger.error("SMTP server disconnected unexpectedly")
+        return False
+    except Exception as e:
+        logger.error(f"Unexpected error sending email to {to_email}: {e}")
+        return False
+    
+async def send_interview_reschedule_email(
+    to_email: str,
+    fullname: str,
+    interview_link: str,
+    interview_date: str,
+    interview_time: str
+) -> bool:
+    """Send email when interview is rescheduled"""
+
+    if not to_email or not interview_link or not interview_date or not interview_time:
+        logger.error("Missing interview reschedule details")
+        return False
+
+    subject = "Perubahan Jadwal Wawancara Anda - RecruitmentJobs"
+
+    html_body = f"""
+    <html>
+    <body>
+        <h2>Halo {fullname},</h2>
+        <p>Jadwal wawancara Anda telah <strong>diubah (reschedule)</strong>.</p>
+
+        <p><strong>Jadwal Wawancara Terbaru:</strong></p>
+        <ul>
+            <li><strong>Tanggal Baru:</strong> {interview_date}</li>
+            <li><strong>Waktu Baru:</strong> {interview_time}</li>
+            <li><strong>Link Zoom:</strong> <a href="{interview_link}">{interview_link}</a></li>
+        </ul>
+
+        <p>Silakan pastikan Anda mengikuti jadwal terbaru ini.</p>
+        
+        <p>Jika ada pertanyaan, Anda dapat menghubungi tim kami.</p>
+
+        <p>Salam,<br>Tim RecruitmentJobs</p>
+    </body>
+    </html>
+    """
+
+    try:
+        msg = MIMEText(html_body, "html")
+        msg["Subject"] = subject
+        msg["From"] = f"RecruitmentJobs <{settings.MAIL_USERNAME}>"
+        msg["To"] = to_email
+
+        with smtplib.SMTP(settings.MAIL_SERVER, settings.MAIL_PORT, timeout=30) as server:
+            server.starttls()
+            server.login(settings.MAIL_USERNAME, settings.MAIL_PASSWORD)
+            server.sendmail(settings.MAIL_USERNAME, [to_email], msg.as_string())
+
+        logger.info(f"Reschedule interview email sent successfully to {to_email}")
+        return True
+
+    except smtplib.SMTPAuthenticationError:
+        logger.error(f"SMTP authentication failed for {to_email}")
+        return False
+    except smtplib.SMTPRecipientsRefused:
+        logger.error(f"Recipient refused: {to_email}")
+        return False
+    except smtplib.SMTPServerDisconnected:
+        logger.error("SMTP server disconnected unexpectedly")
+        return False
+    except Exception as e:
+        logger.error(f"Unexpected error sending reschedule email to {to_email}: {e}")
+        return False

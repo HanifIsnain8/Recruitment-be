@@ -70,3 +70,16 @@ class applicationService:
         if not applications:
             return None
         return applications
+    
+    async def updateApplicationStatus(application_id: str, status: str):
+        updatedApplication = await db.application.update(
+            where={
+                "applicationId": application_id
+            },
+            data={
+                "status": status
+            }
+        )
+        if not updatedApplication:
+            return None
+        return updatedApplication

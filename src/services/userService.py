@@ -18,7 +18,14 @@ class userService:
         return user
 
     async def getUserbyEmail(email: str):
-        user = await db.user.find_first(where={"email": email}, include={"profile": True})
+        user = await db.user.find_first(
+            where={"email": email}, 
+            include={
+                "profile": True,
+                "employee": {
+                    "include": {"department": True, "position": True}
+                }
+            })
         if not user:
             return None
         return user

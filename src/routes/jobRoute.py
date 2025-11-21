@@ -17,7 +17,7 @@ router = APIRouter(prefix="/api/jobs", tags=["Jobs"])
         500: {"model": ErrorResponse, "description": "Internal Server Error"},
     },
 )
-async def create_job(job: JobCreate):
+async def create_job(job: JobCreate, current_user=Depends(admin_required)):
     return await jobController.createJob(job)
 
 @router.get(
@@ -72,7 +72,7 @@ async def get_job_by_id(job_id: str):
         500: {"model": ErrorResponse, "description": "Internal Server Error"},
     },
 )
-async def update_job(job_id: str, job: JobUpdate):
+async def update_job(job_id: str, job: JobUpdate, current_user=Depends(admin_required)):
     return await jobController.updateJob(job_id, job)
 
 @router.delete(
@@ -85,5 +85,5 @@ async def update_job(job_id: str, job: JobUpdate):
         500: {"model": ErrorResponse, "description": "Internal Server Error"},
     },
 )
-async def delete_job(job_id: str):
+async def delete_job(job_id: str, current_user=Depends(admin_required)):
     return await jobController.deleteJob(job_id)

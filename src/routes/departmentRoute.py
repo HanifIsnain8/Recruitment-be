@@ -10,7 +10,7 @@ router = APIRouter(prefix="/api/departments", tags=["Departments"])
         "",
         response_model=SuccessResponse[DepartmentBase],
         status_code=status.HTTP_201_CREATED)
-async def create_Department(department: DepartmentCreate):
+async def create_Department(department: DepartmentCreate, current_user=Depends(admin_required)):
     return await departmentController.createDepartment(department)
 @router.get(
         "",

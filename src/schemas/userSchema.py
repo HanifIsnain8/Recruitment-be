@@ -1,7 +1,7 @@
 from pydantic import BaseModel, EmailStr
 from typing import Optional
 from enum import Enum
-from datetime import datetime
+from datetime import datetime, date
 from src.schemas.profileSchema import ProfileDataLite, ProfileBase
 
 class Role(str, Enum):
@@ -9,12 +9,38 @@ class Role(str, Enum):
     APPLICANT = "APPLICANT"
     EMPLOYEE = "EMPLOYEE"
 
+class DepartmentLite(BaseModel):
+    departmentId: str
+    departmentName: str
+
+    class Config:
+        from_attributes = True
+
+class PositionLite(BaseModel):
+    positionId: str
+    positionName: str
+
+    class Config:
+        from_attributes = True
+
+class EmployeeLite(BaseModel):
+    employeeId: str
+    employeeNumber: str
+    joinDate: date
+    employmentType: str
+    department: DepartmentLite
+    position: PositionLite
+
+    class Config:
+        from_attributes = True
+
 class UserPublic(BaseModel):
     userId: str
     username: str
     email: EmailStr
     role: Role
     profile: Optional[ProfileBase] = None
+    employee: Optional[EmployeeLite] = None
 
     class Config:
         from_attributes = True

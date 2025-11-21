@@ -10,7 +10,7 @@ router = APIRouter(prefix="/api/positions", tags=["Positions"])
         "",
         response_model=SuccessResponse[PositionData],
         status_code=status.HTTP_201_CREATED)
-async def create_Position(position: PositionCreate):
+async def create_Position(position: PositionCreate, current_user=Depends(admin_required)):
     return await positionController.createPosition(position)
 @router.put(
         "/{position_id}",

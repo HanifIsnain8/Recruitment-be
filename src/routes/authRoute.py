@@ -21,6 +21,7 @@ async def register(data: RegisterRequest):
 @router.post(
     "/login",
     response_model=LoginResponse,
+    response_model_exclude_none=True,
     status_code=status.HTTP_200_OK,
     responses={
         200: {"model": LoginResponse, "description": "User logged in successfully"},

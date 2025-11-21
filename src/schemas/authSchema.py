@@ -5,9 +5,9 @@ class RegisterRequest(BaseModel):
     username: str
     email: EmailStr
     password: str
-    fullname: str | None = None
-    address: str | None = None
-    phoneNumber: str | None = None
+    fullName: str 
+    address: str 
+    phoneNumber: str
 
 class RegisterResponse(BaseModel):
     status: str = "success"
