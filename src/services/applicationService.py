@@ -83,3 +83,13 @@ class applicationService:
         if not updatedApplication:
             return None
         return updatedApplication
+    
+    async def rejectApplication(application_id: str, reasonRejection: str):
+        updatedApplication = await db.application.update(
+            where={ "applicationId": application_id },
+            data={
+                "status": "REJECTED",
+                "reasonRejection": reasonRejection
+            }
+        )
+        return updatedApplication

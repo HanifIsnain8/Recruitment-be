@@ -102,3 +102,6 @@ class ApplicationData(ApplicationBase):
 
 class ApplicationDataWithJob(ApplicationData):
     job: Optional[JobData] = None
+
+class RejectApplication(BaseModel):
+    reasonRejection: str

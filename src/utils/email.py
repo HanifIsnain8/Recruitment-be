@@ -252,3 +252,52 @@ async def send_interview_reschedule_email(
     except Exception as e:
         logger.error(f"Unexpected error sending reschedule email to {to_email}: {e}")
         return False
+    
+
+async def send_application_rejection_email(to_email: str, fullname: str, reason_rejection: str) -> bool:
+    """Send application rejection email with error handling"""
+    
+    if not to_email or not reason_rejection:
+        logger.error("Email or rejection reason is missing")
+        return False
+    
+    subject = "Status Aplikasi Anda - RecruitmentJobs"
+
+    html_body = f"""
+    <html>
+    <body>
+        <h2>Halo {fullname},</h2>
+        <p>Terima kasih telah meluangkan waktu untuk melamar di RecruitmentJobs.</p>
+        <p>Setelah mempertimbangkan dengan seksama, kami menyesal untuk memberitahukan bahwa aplikasi Anda tidak berhasil kali ini.</p>
+        <p><strong>Alasan Penolakan:</strong> {reason_rejection}</p>
+        <p>Kami menghargai minat Anda pada perusahaan kami dan mendorong Anda untuk melamar kembali di masa depan.</p>
+        <p>Salam hangat,<br>Tim RecruitmentJobs</p>
+    </body>
+    </html>
+    """
+
+    try:
+        msg = MIMEText(html_body, "html")
+        msg["Subject"] = subject
+        msg["From"] = f"RecruitmentJobs <{settings.MAIL_USERNAME}>"
+        msg["To"] = to_email
+
+        with smtplib.SMTP(settings.MAIL_SERVER, settings.MAIL_PORT, timeout=30) as server:
+            server.starttls()
+            server.login(settings.MAIL_USERNAME, settings.MAIL_PASSWORD)
+            server.sendmail(settings.MAIL_USERNAME, [to_email], msg.as_string())
+        
+        logger.info(f"Rejection email sent successfully to {to_email}")
+        return True
+    except smtplib.SMTPAuthenticationError:
+        logger.error(f"SMTP authentication failed for {to_email}")
+        return False
+    except smtplib.SMTPRecipientsRefused:
+        logger.error(f"Recipient refused: {to_email}")
+        return False
+    except smtplib.SMTPServerDisconnected:
+        logger.error("SMTP server disconnected unexpectedly")
+        return False
+    except Exception as e:
+        logger.error(f"Unexpected error sending email to {to_email}: {e}")
+        return False
