@@ -98,3 +98,21 @@ class userService:
             include={"profile": True}
         )
         return updated_user
+    
+    async def changeToEmployee(app,offer):
+        job = app.job
+        userId = app.user.userId
+        employee = await db.employee.create(
+            data={
+                "departmentId": job.departmentId,
+                "positionId": job.positionId,
+                "joinDate": offer.startDate,
+                "employmentType": job.jobType,
+                "userId": userId
+            }
+        )
+        await db.user.update(
+            where={"userId": userId},
+            data={"role": "EMPLOYEE"}
+        )
+        return employee

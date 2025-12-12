@@ -64,3 +64,31 @@ class interviewService:
             }
         )
         return interviews
+    
+    async def getInterviewsByUserId(user_id: str):
+        interviews = await db.interview.find_many(
+            where={
+                "application": {
+                    "userId": user_id
+                },
+                "deletedAt": None,
+            },
+            include={
+                "application": {
+                    "include": {
+                        "user": {
+                            "include": {
+                                "profile": True
+                            }
+                        },
+                        "job": {
+                            "include": {
+                                "department": True,
+                                "position": True
+                            }
+                        }
+                    }
+                }
+            }
+        )
+        return interviews

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, status, Depends
 from src.controllers.interviewController import interviewController
 from src.schemas.interviewSchema import InterviewCreate, InterviewData, InterviewDetailData
-from src.middlewares.authMiddleware import admin_required
+from src.middlewares.authMiddleware import admin_required, applicant_required
 
 router = APIRouter(prefix="/api/interviews", tags=["Interviews"])
 
@@ -13,6 +13,14 @@ router = APIRouter(prefix="/api/interviews", tags=["Interviews"])
 )
 async def create_interview(interview: InterviewCreate):
     return await interviewController.createInterview(interview)
+
+@router.get(
+    "/me",
+    response_model=list[InterviewDetailData],
+    status_code=status.HTTP_200_OK,
+)
+async def get_my_interviews(current_user=Depends(applicant_required)):
+    return await interviewController.getInterviewsByUserId(current_user.userId)
 
 @router.put(
     "/{interview_id}",

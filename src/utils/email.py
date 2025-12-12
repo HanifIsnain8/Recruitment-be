@@ -136,29 +136,62 @@ async def send_verification_email(to_email: str, token: str) -> bool:
         return False
 
 
-async def send_interview_schedule_email(to_email: str,fullname: str,  interview_link: str, interview_date: str, interview_time: str) -> bool:
-    """Send interview schedule email with error handling"""
+async def send_interview_schedule_email(
+    to_email: str,
+    job_title: str,
+    fullname: str,
+    interview_link: str,
+    interview_date: str,
+    interview_time: str
+) -> bool:
     
     if not to_email or not interview_link or not interview_date or not interview_time:
         logger.error("Email or interview details are missing")
         return False
     
-    subject = "Jadwal Wawancara Anda - RecruitmentJobs"
+    subject = f"Undangan Wawancara - {job_title} - PT. Cybers Blitz Nusantara"
 
     html_body = f"""
     <html>
-    <body>
-        <h2>Halo {fullname},</h2>
-        <p>Selamat! Anda telah dijadwalkan untuk wawancara melalui Zoom.</p>
-        <p><strong>Detail Wawancara:</strong></p>
+    <body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
+        
+        <p>Kepada {fullname}</p>
+
+        <p>
+            Terima kasih atas minat Anda untuk melamar pada posisi <strong>{job_title}</strong> di <strong>PT. Cybers Blitz Nusantara</strong>. 
+            Kami telah meninjau lamaran Anda dan kami terkesan dengan latar belakang serta pengalaman Anda sejauh ini.
+            Dengan senang hati kami informasikan bahwa Anda telah lolos ke tahap berikutnya dalam proses seleksi, 
+            yaitu wawancara online.
+        </p>
+
+        <p>Detail Wawancara Anda:</p>
         <ul>
-            <li><strong>Tanggal:</strong> {interview_date}</li>
-            <li><strong>Waktu:</strong> {interview_time}</li>
-            <li><strong>Link Zoom:</strong> <a href="{interview_link}">{interview_link}</a></li>
+            <li>Tanggal: {interview_date}</li>
+            <li>Waktu: {interview_time} WIB</li>
+            <li>Link Wawancara: <a href="{interview_link}">{interview_link}</a></li>
         </ul>
-        <p>Silakan klik link di atas untuk bergabung pada waktu yang telah ditentukan.</p>
-        <p>Semoga sukses!</p>
-        <p>Salam,<br>Tim RecruitmentJobs</p>
+
+        <p>
+            Kami mengharapkan Anda dapat hadir sesuai waktu yang telah ditentukan. 
+            Untuk memastikan sesi wawancara berjalan lancar, mohon pastikan koneksi internet stabil 
+            dan Anda berada di tempat yang kondusif. Anda disarankan untuk bergabung ke ruang Zoom 
+            setidaknya <strong>10 menit sebelum jadwal dimulai</strong>.
+        </p>
+
+        <p>
+            Jika Anda membutuhkan bantuan atau memiliki pertanyaan terkait proses wawancara, 
+            jangan ragu untuk menghubungi tim kami melalui email: 
+            <a href="mailto:support@cybersblitz.com">support@cybersblitz.com</a>.
+        </p>
+
+        <p>
+            Terima kasih atas waktu dan upaya Anda dalam menjalani proses seleksi ini. 
+            Kami berharap Anda dapat menunjukkan yang terbaik pada sesi wawancara nanti.
+        </p>
+
+        <p>Salam hormat,<br>
+        <strong>HRD PT. Cybers Blitz Nusantara</strong></p>
+
     </body>
     </html>
     """
@@ -166,7 +199,7 @@ async def send_interview_schedule_email(to_email: str,fullname: str,  interview_
     try:
         msg = MIMEText(html_body, "html")
         msg["Subject"] = subject
-        msg["From"] = f"RecruitmentJobs <{settings.MAIL_USERNAME}>"
+        msg["From"] = f"PT. Cybers Blitz Nusantara <{settings.MAIL_USERNAME}>"
         msg["To"] = to_email
 
         with smtplib.SMTP(settings.MAIL_SERVER, settings.MAIL_PORT, timeout=30) as server:
@@ -191,37 +224,51 @@ async def send_interview_schedule_email(to_email: str,fullname: str,  interview_
     
 async def send_interview_reschedule_email(
     to_email: str,
+    job_title: str,
     fullname: str,
     interview_link: str,
     interview_date: str,
     interview_time: str
 ) -> bool:
-    """Send email when interview is rescheduled"""
 
     if not to_email or not interview_link or not interview_date or not interview_time:
         logger.error("Missing interview reschedule details")
         return False
 
-    subject = "Perubahan Jadwal Wawancara Anda - RecruitmentJobs"
+    subject = f"Perubahan Jadwal Wawancara - {job_title} - PT. Cybers Blitz Nusantara"
 
     html_body = f"""
     <html>
-    <body>
-        <h2>Halo {fullname},</h2>
-        <p>Jadwal wawancara Anda telah <strong>diubah (reschedule)</strong>.</p>
+    <body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
+        
+        <p>Kepada {fullname}</p>
 
-        <p><strong>Jadwal Wawancara Terbaru:</strong></p>
+        <p>
+            Kami ingin memberitahukan bahwa jadwal wawancara Anda untuk posisi 
+            <strong>{job_title}</strong> telah mengalami <strong>perubahan</strong>.
+        </p>
+
+        <p>Jadwal Wawancara Terbaru:</p>
         <ul>
-            <li><strong>Tanggal Baru:</strong> {interview_date}</li>
-            <li><strong>Waktu Baru:</strong> {interview_time}</li>
-            <li><strong>Link Zoom:</strong> <a href="{interview_link}">{interview_link}</a></li>
+            <li>Tanggal Baru:{interview_date}</li>
+            <li>Waktu Baru:</strong> {interview_time} WIB</li>
+            <li>Link Wawancara:</strong> <a href="{interview_link}">{interview_link}</a></li>
         </ul>
 
-        <p>Silakan pastikan Anda mengikuti jadwal terbaru ini.</p>
-        
-        <p>Jika ada pertanyaan, Anda dapat menghubungi tim kami.</p>
+        <p>
+            Mohon pastikan Anda hadir sesuai jadwal terbaru tersebut. 
+            Apabila Anda memiliki kendala atau perlu melakukan penjadwalan ulang kembali, 
+            silakan hubungi tim HR kami.
+        </p>
 
-        <p>Salam,<br>Tim RecruitmentJobs</p>
+        <p>
+            Jika ada pertanyaan, Anda dapat menghubungi kami melalui email: 
+            <a href="mailto:support@cybersblitz.com">support@cybersblitz.com</a>.
+        </p>
+
+        <p>Salam hormat,<br>
+        <strong>HRD PT. Cybers Blitz Nusantara</strong></p>
+
     </body>
     </html>
     """
@@ -229,7 +276,7 @@ async def send_interview_reschedule_email(
     try:
         msg = MIMEText(html_body, "html")
         msg["Subject"] = subject
-        msg["From"] = f"RecruitmentJobs <{settings.MAIL_USERNAME}>"
+        msg["From"] = f"PT. Cybers Blitz Nusantara <{settings.MAIL_USERNAME}>"
         msg["To"] = to_email
 
         with smtplib.SMTP(settings.MAIL_SERVER, settings.MAIL_PORT, timeout=30) as server:
@@ -240,38 +287,138 @@ async def send_interview_reschedule_email(
         logger.info(f"Reschedule interview email sent successfully to {to_email}")
         return True
 
-    except smtplib.SMTPAuthenticationError:
-        logger.error(f"SMTP authentication failed for {to_email}")
-        return False
-    except smtplib.SMTPRecipientsRefused:
-        logger.error(f"Recipient refused: {to_email}")
-        return False
-    except smtplib.SMTPServerDisconnected:
-        logger.error("SMTP server disconnected unexpectedly")
-        return False
     except Exception as e:
-        logger.error(f"Unexpected error sending reschedule email to {to_email}: {e}")
+        logger.error(f"Error sending reschedule email to {to_email}: {e}")
         return False
+
     
 
-async def send_application_rejection_email(to_email: str, fullname: str, reason_rejection: str) -> bool:
-    """Send application rejection email with error handling"""
+async def send_application_rejection_email(
+    to_email: str,
+    job_title: str,
+    fullname: str,
+    reason_rejection: str
+) -> bool:
     
     if not to_email or not reason_rejection:
         logger.error("Email or rejection reason is missing")
         return False
     
-    subject = "Status Aplikasi Anda - RecruitmentJobs"
+    subject = f"Hasil Lamaran Anda - {job_title} - PT. Cybers Blitz Nusantara"
 
     html_body = f"""
     <html>
-    <body>
-        <h2>Halo {fullname},</h2>
-        <p>Terima kasih telah meluangkan waktu untuk melamar di RecruitmentJobs.</p>
-        <p>Setelah mempertimbangkan dengan seksama, kami menyesal untuk memberitahukan bahwa aplikasi Anda tidak berhasil kali ini.</p>
-        <p><strong>Alasan Penolakan:</strong> {reason_rejection}</p>
-        <p>Kami menghargai minat Anda pada perusahaan kami dan mendorong Anda untuk melamar kembali di masa depan.</p>
-        <p>Salam hangat,<br>Tim RecruitmentJobs</p>
+    <body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
+        
+        <p>Kepada {fullname}</p>
+
+        <p>
+            Terima kasih telah meluangkan waktu untuk melamar posisi 
+            <strong>{job_title}</strong> di <strong>PT. Cybers Blitz Nusantara</strong>.
+            Kami menghargai minat dan usaha Anda dalam mengikuti proses rekrutmen kami.
+            Setelah mempertimbangkan dengan seksama, kami menyesal untuk memberitahukan bahwa kami belum dapat 
+            melanjutkan lamaran Anda pada tahap ini.
+        </p>
+
+        <p><strong>Alasan Penolakan:</strong>{reason_rejection}</p>
+
+        <p>
+            Keputusan ini bukan berarti kemampuan Anda kurang, namun lebih kepada kecocokan profil 
+            dengan kebutuhan posisi saat ini. Kami tetap melihat Anda sebagai kandidat potensial dan 
+            sangat mendorong Anda untuk melamar kembali di kesempatan berikutnya.
+        </p>
+
+        <p>
+            Terima kasih atas minat Anda terhadap perusahaan kami. 
+            Kami doakan Anda sukses dalam perjalanan karier Anda ke depan.
+        </p>
+
+        <p>Salam hormat,<br>
+        <strong>HRD PT. Cybers Blitz Nusantara</strong></p>
+
+    </body>
+    </html>
+    """
+
+    try:
+        msg = MIMEText(html_body, "html")
+        msg["Subject"] = subject
+        msg["From"] = f"PT. Cybers Blitz Nusantara <{settings.MAIL_USERNAME}>"
+        msg["To"] = to_email
+
+        with smtplib.SMTP(settings.MAIL_SERVER, settings.MAIL_PORT, timeout=30) as server:
+            server.starttls()
+            server.login(settings.MAIL_USERNAME, settings.MAIL_PASSWORD)
+            server.sendmail(settings.MAIL_USERNAME, [to_email], msg.as_string())
+        
+        logger.info(f"Rejection email sent successfully to {to_email}")
+        return True
+
+    except Exception as e:
+        logger.error(f"Error sending rejection email to {to_email}: {e}")
+        return False
+    
+async def send_offer_email(
+    to_email: str,
+    fullname: str,
+    job_title: str,
+    department: str,
+    position: str,
+    status_work: str,
+    start_date: str,
+    salary: str,
+    confirm_deadline: str
+) -> bool:
+
+    if not to_email or not fullname or not job_title:
+        logger.error("Missing required offer details")
+        return False
+
+    subject = f"Tawaran Kerja - {job_title} - PT. Cybers Blitz Nusantara"
+
+    html_body = f"""
+    <html>
+    <body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
+
+        <p>Kepada <strong>{fullname}</strong>,</p>
+
+        <p>
+            Selamat! Kami dengan senang hati menginformasikan bahwa Anda telah terpilih 
+            untuk bergabung bersama <strong>PT. Cybers Blitz Nusantara</strong>. 
+            Setelah melalui proses seleksi dan evaluasi, kami percaya bahwa kemampuan 
+            dan pengalaman Anda sesuai dengan kebutuhan perusahaan.
+        </p>
+
+        <p><strong>Berikut adalah rincian penawaran kerja dari kami:</strong></p>
+
+        <ul>
+            <li>Deparment: {department}</li>
+            <li>Posisi: {position}</li>
+            <li>Status Kerja: {status_work}</li>
+            <li>Tanggal Mulai: {start_date}</li>
+            <li>Penempatan: Bandung</li>
+            <li>Gaji: Rp.{salary} per bulan</li>
+        </ul>
+
+        <p>
+            Kami berharap Anda dapat memberikan konfirmasi penerimaan penawaran ini 
+            paling lambat <strong>{confirm_deadline}</strong> dengan melakukan konfirmasi 
+            melalui website rekrutmen kami.
+        </p>
+
+        <p>
+            Apabila Anda memiliki pertanyaan terkait rincian penawaran ini, 
+            jangan ragu untuk menghubungi tim HRD kami. Kami dengan senang hati akan membantu.
+        </p>
+
+        <p>
+            Terima kasih, dan kami menantikan kehadiran Anda sebagai bagian dari 
+            <strong>PT. Cybers Blitz Nusantara</strong>.
+        </p>
+
+        <p>Salam hormat,<br>
+        <strong>HRD PT. Cybers Blitz Nusantara</strong></p>
+
     </body>
     </html>
     """
@@ -286,9 +433,10 @@ async def send_application_rejection_email(to_email: str, fullname: str, reason_
             server.starttls()
             server.login(settings.MAIL_USERNAME, settings.MAIL_PASSWORD)
             server.sendmail(settings.MAIL_USERNAME, [to_email], msg.as_string())
-        
-        logger.info(f"Rejection email sent successfully to {to_email}")
+
+        logger.info(f"Offer email sent successfully to {to_email}")
         return True
+
     except smtplib.SMTPAuthenticationError:
         logger.error(f"SMTP authentication failed for {to_email}")
         return False
@@ -299,5 +447,6 @@ async def send_application_rejection_email(to_email: str, fullname: str, reason_
         logger.error("SMTP server disconnected unexpectedly")
         return False
     except Exception as e:
-        logger.error(f"Unexpected error sending email to {to_email}: {e}")
+        logger.error(f"Unexpected error sending offer email to {to_email}: {e}")
         return False
+    

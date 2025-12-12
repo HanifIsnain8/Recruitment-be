@@ -97,6 +97,7 @@ class applicationController:
             send_rejection_email = await send_application_rejection_email(
                 to_email=app.user.email,
                 fullname=app.user.profile.fullName,
+                job_title=app.job.title,
                 reason_rejection=reject_data.reasonRejection
             )
 

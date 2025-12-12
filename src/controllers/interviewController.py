@@ -36,6 +36,7 @@ class interviewController:
 
         email_sent=  await send_interview_schedule_email(
             to_email=app.user.email,
+            job_title=app.job.title,
             fullname=app.user.profile.fullName,
             interview_link=result.zoomLink,
             interview_date=result.interviewDate,
@@ -79,6 +80,7 @@ class interviewController:
 
         email_send= await send_interview_reschedule_email(
             to_email=app.user.email,
+            job_title=app.job.title,
             fullname=app.user.profile.fullName,
             interview_link=result.zoomLink,
             interview_date=result.interviewDate,
@@ -116,3 +118,25 @@ class interviewController:
             status_code=200
         )
 
+    async def getInterviewsByUserId(user_id: str):
+        interviews = await interviewService.getInterviewsByUserId(user_id)
+        if not interviews:
+            return errorResponse(
+                message="No interviews found for the user",
+                status_code=404
+            )
+        
+        for interview in interviews:
+            if isinstance(interview.interviewDate, datetime):
+                interview.interviewDate = interview.interviewDate.date()
+
+            if isinstance(interview.interviewTime, datetime):
+                t = interview.interviewTime.time()
+                t = t.replace(tzinfo=None)
+                interview.interviewTime = t
+
+        return successResponse(
+            message="Interviews retrieved successfully",
+            data=[InterviewDetailData.model_validate(interview) for interview in interviews],
+            status_code=200
+        )

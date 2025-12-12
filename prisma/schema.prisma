@@ -51,8 +51,7 @@ model Profile {
 }
 
 model Employee {
-  employeeId     String   @id @default(uuid()) @db.Uuid
-  employeeNumber String   @unique @db.VarChar(20)
+  employeeId     Int   @id @default(autoincrement())
   departmentId   String   @db.Uuid
   positionId     String   @db.Uuid
   joinDate       DateTime @db.Date
@@ -70,7 +69,6 @@ model Employee {
   @@index([userId])
   @@index([departmentId])
   @@index([positionId])
-  @@index([employeeNumber])
   @@index([deletedAt])
   @@map("employees")
 }
@@ -194,6 +192,10 @@ model Offer {
   offerId       String      @id @default(uuid()) @db.Uuid
   applicationId String      @unique @db.Uuid
   status        OfferStatus @default(PENDING)
+  salaryAmount        String      @db.VarChar(10)
+  startDate     DateTime   @db.Date
+  confirmDeadline DateTime @db.Date
+  responseDate  DateTime?   @db.Timestamptz()
 
   application Application @relation(fields: [applicationId], references: [applicationId], onDelete: Cascade)
 
