@@ -4,49 +4,44 @@ from src.services.applicationService import applicationService
 from src.schemas.interviewSchema import InterviewData, InterviewDetailData
 from src.utils.response import errorResponse, successResponse
 from src.utils.email import send_interview_schedule_email, send_interview_reschedule_email
+from src.utils.date import splitDatetime
 
 class interviewController:
 
     async def createInterview(data):
         app = await applicationService.getApplicationById(data.applicationId)
         if not app:
+            return errorResponse("Application not found", 404)
+
+        if app.status in ["REJECTED", "ACCEPTED"]:
             return errorResponse(
-                message="Application not found",
-                status_code=404
+                "Cannot schedule interview for rejected or accepted application",
+                400
             )
-        
-        if app.status == "REJECTED" or app.status == "ACCEPTED":
-            return errorResponse(
-                message="Cannot schedule interview for rejected or accepted application",
-                status_code=400
-            )
-        
-        changed_app = await applicationService.updateApplicationStatus(
-            data.applicationId, "REVIEWED"
+
+        await applicationService.updateApplicationStatus(
+            data.applicationId, "INTERVIEW"
         )
-        
+
         result = await interviewService.createInterview(data)
-        if isinstance(result.interviewDate, datetime):
-            result.interviewDate = result.interviewDate.date()
+        if not result:
+            return errorResponse("Failed to create interview", 500)
 
-        if isinstance(result.interviewTime, datetime):
-            t = result.interviewTime.time()
-            t = t.replace(tzinfo=None)
-            result.interviewTime = t
+        interview_date, interview_time = splitDatetime(result.scheduledAt)
 
-        email_sent=  await send_interview_schedule_email(
+        email_sent = await send_interview_schedule_email(
             to_email=app.user.email,
             job_title=app.job.title,
             fullname=app.user.profile.fullName,
-            interview_link=result.zoomLink,
-            interview_date=result.interviewDate,
-            interview_time=result.interviewTime
+            interview_link=result.meetingLink,
+            interview_date=interview_date,
+            interview_time=interview_time
         )
 
         if not email_sent:
             return errorResponse(
-                message="Failed to send interview schedule email",
-                status_code=500
+                "Failed to send interview schedule email",
+                500
             )
 
         return successResponse(
@@ -56,65 +51,75 @@ class interviewController:
         )
     
     async def updateInterview(interview_id: str, data):
-        app = await applicationService.getApplicationById(data.applicationId)
+        interview = await interviewService.getInterviewById(interview_id)
+        if not interview:
+            return errorResponse("Interview not found", 404)
+
+        app = await applicationService.getApplicationById(interview.applicationId)
         if not app:
+            return errorResponse("Application not found", 404)
+
+        if app.status in ["REJECTED", "ACCEPTED"]:
             return errorResponse(
-                message="Application not found",
-                status_code=404
+                "Cannot reschedule interview for rejected or accepted application",
+                400
             )
-        
-        if app.status == "REJECTED" or app.status == "ACCEPTED":
-            return errorResponse(
-                message="Cannot Reschedule interview for rejected or accepted application",
-                status_code=400
-            )
-        
+
         result = await interviewService.updateInterview(interview_id, data)
-        if isinstance(result.interviewDate, datetime):
-            result.interviewDate = result.interviewDate.date()
+        if not result:
+            return errorResponse("Interview not found", 404)
 
-        if isinstance(result.interviewTime, datetime):
-            t = result.interviewTime.time()
-            t = t.replace(tzinfo=None)
-            result.interviewTime = t
+        interview_date, interview_time = splitDatetime(result.scheduledAt)
 
-        email_send= await send_interview_reschedule_email(
+        await send_interview_reschedule_email(
             to_email=app.user.email,
             job_title=app.job.title,
             fullname=app.user.profile.fullName,
-            interview_link=result.zoomLink,
-            interview_date=result.interviewDate,
-            interview_time=result.interviewTime
+            interview_link=result.meetingLink,
+            interview_date=interview_date,
+            interview_time=interview_time
         )
-
-        if not result:
-            return errorResponse(
-                message="Interview not found",
-                status_code=404
-            )
-        
-
 
         return successResponse(
             data=InterviewData.model_validate(result),
             message="Interview updated successfully",
             status_code=200
         )
+
     
     async def getAllInterviews():
         interviews = await interviewService.getAllInterviews()
-        for interview in interviews:
-            if isinstance(interview.interviewDate, datetime):
-                interview.interviewDate = interview.interviewDate.date()
-
-            if isinstance(interview.interviewTime, datetime):
-                t = interview.interviewTime.time()
-                t = t.replace(tzinfo=None)
-                interview.interviewTime = t
 
         return successResponse(
             message="Interviews retrieved successfully",
-            data=[InterviewDetailData.model_validate(interview) for interview in interviews],
+            data=[
+                InterviewDetailData.model_validate(i)
+                for i in interviews
+            ],
+            status_code=200
+        )
+
+    async def reviewInterview(interview_id: str, data):
+        interview = await interviewService.getInterviewById(interview_id)
+        if not interview:
+            return errorResponse("Interview not found", 404)
+
+        updated_interview = await interviewService.reviewInterview(interview_id, data)
+        return successResponse(
+            data=InterviewData.model_validate(updated_interview),
+            message="Interview reviewed successfully",
+            status_code=200
+        )
+    
+    async def completeInterview(interview_id: str):
+        interview = await interviewService.getInterviewById(interview_id)
+        if not interview:
+            return errorResponse("Interview not found", 404)
+
+        updated_interview = await interviewService.completeInterview(interview_id)
+        return successResponse(
+            data=InterviewData.model_validate(updated_interview),
+            message="Interview completed successfully",
             status_code=200
         )
 
@@ -122,21 +127,32 @@ class interviewController:
         interviews = await interviewService.getInterviewsByUserId(user_id)
         if not interviews:
             return errorResponse(
-                message="No interviews found for the user",
-                status_code=404
+                "No interviews found for the user",
+                404
             )
-        
-        for interview in interviews:
-            if isinstance(interview.interviewDate, datetime):
-                interview.interviewDate = interview.interviewDate.date()
-
-            if isinstance(interview.interviewTime, datetime):
-                t = interview.interviewTime.time()
-                t = t.replace(tzinfo=None)
-                interview.interviewTime = t
 
         return successResponse(
             message="Interviews retrieved successfully",
-            data=[InterviewDetailData.model_validate(interview) for interview in interviews],
+            data=[
+                InterviewDetailData.model_validate(i)
+                for i in interviews
+            ],
+            status_code=200
+        )
+
+    async def getInterviewsByJobId(jobId: str):
+        interviews = await interviewService.getInterviewsByJobId(jobId)
+        if not interviews:
+            return errorResponse(
+                "No interviews found for the job",
+                404
+            )
+
+        return successResponse(
+            message="Interviews retrieved successfully",
+            data=[
+                InterviewDetailData.model_validate(i)
+                for i in interviews
+            ],
             status_code=200
         )

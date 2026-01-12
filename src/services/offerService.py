@@ -1,12 +1,12 @@
 from src.config.database import db
 from src.schemas.offerSchema import OfferCreate
 from datetime import datetime, time
-from src.utils.date import to_datetime
+from src.utils.date import toDatetime
 
 class offerService:
     async def createOffer(offer: OfferCreate):
-        start_dt = to_datetime(offer.startDate)
-        deadline_dt = to_datetime(offer.confirmDeadline)
+        start_dt = toDatetime(offer.startDate)
+        deadline_dt = toDatetime(offer.confirmDeadline)
 
         new_offer = await db.offer.create(
             data={
@@ -22,6 +22,43 @@ class offerService:
     async def getOfferbyId(offerId: str):
         offer = await db.offer.find_unique(where={"offerId": offerId})
         return offer
+    
+    async def getOfferbyApplicationId(applicationId: str):
+        offer = await db.offer.find_first(
+            where={
+                "applicationId": applicationId
+            }
+        )
+        return offer
+    
+    async def getOfferbyJobId(jobId: str):
+        offerList = await db.offer.find_many(
+            where={
+                "application": {
+                    "jobId": jobId
+                }
+            },
+            include={
+                "application": {
+                    "include": {
+                        "user": {
+                            "include": {
+                                "profile": True
+                            }
+                        },
+                        "job": {
+                            "include": {
+                                "department": True,
+                                "position": True
+                            }
+                        }
+                    }
+                }
+            }
+        )
+
+        return offerList
+
 
     async def getOfferbyuserId(userId: str):
         offerList = await db.offer.find_many(
@@ -38,13 +75,15 @@ class offerService:
     async def rejectOffer(offerId: str,):
         updatedOffer = await db.offer.update(
             where={ "offerId": offerId },
-            data={ "status": "REJECTED",}
+            data={ "status": "REJECTED",
+                   "responseDate": datetime.now() }
         )
         return updatedOffer
     
     async def acceptOffer(offerId: str,):
         updatedOffer = await db.offer.update(
             where={ "offerId": offerId },
-            data={ "status": "ACCEPTED",}
+            data={ "status": "ACCEPTED",
+                   "responseDate": datetime.now() }
         )
         return updatedOffer

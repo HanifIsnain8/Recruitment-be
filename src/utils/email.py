@@ -3,6 +3,8 @@ import logging
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from src.config.setting import settings
+from src.utils.date import formatDate
+from src.utils.currency import formatRupiah
 
 logger = logging.getLogger(__name__)
 
@@ -291,7 +293,54 @@ async def send_interview_reschedule_email(
         logger.error(f"Error sending reschedule email to {to_email}: {e}")
         return False
 
+async def send_cancellation_email(
+    to_email: str,
+    job_title: str,
+    fullname: str,
+) -> bool:
     
+    if not to_email:
+        logger.error("Email is missing")
+        return False
+    
+    subject = f"Pembatalan Wawancara - {job_title} - PT. Cybers Blitz Nusantara"
+
+    html_body = f"""
+    <html>
+    <body style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">
+        
+        <p>Kepada {fullname}</p>
+
+        <p>
+            Kami ingin  memberitahukan bahwa wawancara Anda untuk posisi 
+            <strong>{job_title}</strong> di <strong>PT. Cybers Blitz Nusantara</strong> 
+            telah dibatalkan untuk sementara waktu. 
+        </p>
+
+        <p>Salam hormat,<br>
+        <strong>HRD PT. Cybers Blitz Nusantara</strong></p>
+
+    </body>
+    </html>
+    """
+
+    try:
+        msg = MIMEText(html_body, "html")
+        msg["Subject"] = subject
+        msg["From"] = f"PT. Cybers Blitz Nusantara <{settings.MAIL_USERNAME}>"
+        msg["To"] = to_email
+
+        with smtplib.SMTP(settings.MAIL_SERVER, settings.MAIL_PORT, timeout=30) as server:
+            server.starttls()
+            server.login(settings.MAIL_USERNAME, settings.MAIL_PASSWORD)
+            server.sendmail(settings.MAIL_USERNAME, [to_email], msg.as_string())
+        
+        logger.info(f"Cancellation email sent successfully to {to_email}")
+        return True
+
+    except Exception as e:
+        logger.error(f"Error sending cancellation email to {to_email}: {e}")
+        return False 
 
 async def send_application_rejection_email(
     to_email: str,
@@ -374,6 +423,11 @@ async def send_offer_email(
         logger.error("Missing required offer details")
         return False
 
+    start_date_fmt = formatDate(start_date)
+    confirm_deadline_fmt = formatDate(confirm_deadline)
+    salary_fmt = formatRupiah(salary)
+
+
     subject = f"Tawaran Kerja - {job_title} - PT. Cybers Blitz Nusantara"
 
     html_body = f"""
@@ -395,14 +449,13 @@ async def send_offer_email(
             <li>Deparment: {department}</li>
             <li>Posisi: {position}</li>
             <li>Status Kerja: {status_work}</li>
-            <li>Tanggal Mulai: {start_date}</li>
-            <li>Penempatan: Bandung</li>
-            <li>Gaji: Rp.{salary} per bulan</li>
+            <li>Tanggal Mulai: {start_date_fmt}</li>
+            <li>Gaji: Rp.{salary_fmt} per bulan</li>
         </ul>
 
         <p>
             Kami berharap Anda dapat memberikan konfirmasi penerimaan penawaran ini 
-            paling lambat <strong>{confirm_deadline}</strong> dengan melakukan konfirmasi 
+            paling lambat <strong>{confirm_deadline_fmt}</strong> dengan melakukan konfirmasi 
             melalui website rekrutmen kami.
         </p>
 

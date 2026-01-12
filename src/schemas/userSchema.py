@@ -24,8 +24,7 @@ class PositionLite(BaseModel):
         from_attributes = True
 
 class EmployeeLite(BaseModel):
-    employeeId: str
-    employeeNumber: str
+    employeeId: int
     joinDate: date
     employmentType: str
     department: DepartmentLite

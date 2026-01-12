@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, status
 from src.controllers.departmentController import departmentController
 from src.schemas.departmentSchema import DepartmentCreate, DepartmentUpdate,DepartmentData,DepartmentBase
-from src.middlewares.authMiddleware import admin_required
+from src.middlewares.authMiddleware import requireAdmin
 from src.schemas.responseSchema import SuccessResponse, ErrorResponse
 
 router = APIRouter(prefix="/api/departments", tags=["Departments"])
@@ -10,7 +10,7 @@ router = APIRouter(prefix="/api/departments", tags=["Departments"])
         "",
         response_model=SuccessResponse[DepartmentBase],
         status_code=status.HTTP_201_CREATED)
-async def create_Department(department: DepartmentCreate, current_user=Depends(admin_required)):
+async def create_Department(department: DepartmentCreate, current_user=Depends(requireAdmin)):
     return await departmentController.createDepartment(department)
 @router.get(
         "",

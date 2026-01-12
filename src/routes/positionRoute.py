@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, status
 from src.controllers.positionController import positionController
 from src.schemas.positionSchema import PositionCreate, PositionData
-from src.middlewares.authMiddleware import admin_required
+from src.middlewares.authMiddleware import requireAdmin
 from src.schemas.responseSchema import SuccessResponse, ErrorResponse
 
 router = APIRouter(prefix="/api/positions", tags=["Positions"])
@@ -10,7 +10,7 @@ router = APIRouter(prefix="/api/positions", tags=["Positions"])
         "",
         response_model=SuccessResponse[PositionData],
         status_code=status.HTTP_201_CREATED)
-async def create_Position(position: PositionCreate, current_user=Depends(admin_required)):
+async def create_Position(position: PositionCreate, current_user=Depends(requireAdmin)):
     return await positionController.createPosition(position)
 @router.put(
         "/{position_id}",

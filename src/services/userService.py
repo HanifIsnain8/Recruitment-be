@@ -49,7 +49,7 @@ class userService:
             data={
                 "profileId": str(uuid.uuid4()),
                 "userId": new_user.userId,
-                "fullName": data.fullname,
+                "fullName": data.fullName,
                 "address": data.address,
                 "phoneNumber": data.phoneNumber,
             }

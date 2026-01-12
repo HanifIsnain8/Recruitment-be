@@ -51,7 +51,7 @@ model Profile {
 }
 
 model Employee {
-  employeeId     Int   @id @default(autoincrement())
+  employeeId     Int      @id @default(autoincrement())
   departmentId   String   @db.Uuid
   positionId     String   @db.Uuid
   joinDate       DateTime @db.Date
@@ -118,7 +118,7 @@ model Job {
   endDate          DateTime        @db.Timestamptz()
   jobType          JobType         @default(FULLTIME)
   salaryType       SalaryType      @default(NEGOTIABLE)
-  experienceLevel  ExperienceLevel @default(FRESGRADUATE)
+  experienceLevel  ExperienceLevel @default(FRESHGRADUATE)
   skills           String[]
   benefitsList     String[]
   departmentId     String          @db.Uuid
@@ -170,11 +170,13 @@ model Application {
 }
 
 model Interview {
-  interviewId   String   @id @default(uuid()) @db.Uuid
-  zoomLink      String   @db.VarChar(255)
-  interviewDate DateTime @db.Date
-  interviewTime DateTime @db.Time
-  applicationId String   @db.Uuid
+  interviewId     String          @id @default(uuid()) @db.Uuid
+  interviewType   String          @db.VarChar(100)
+  interviewStatus InterviewStatus @default(SCHEDULED)
+  scheduledAt     DateTime        @db.Timestamptz()
+  meetingLink     String          @db.VarChar(255)
+  notes           String?         @db.Text
+  applicationId   String          @db.Uuid
 
   application Application @relation(fields: [applicationId], references: [applicationId], onDelete: Cascade)
 
@@ -183,19 +185,19 @@ model Interview {
   deletedAt DateTime? @db.Timestamptz()
 
   @@index([applicationId])
-  @@index([interviewDate])
+  @@index([scheduledAt])
   @@index([deletedAt])
   @@map("interviews")
 }
 
 model Offer {
-  offerId       String      @id @default(uuid()) @db.Uuid
-  applicationId String      @unique @db.Uuid
-  status        OfferStatus @default(PENDING)
-  salaryAmount        String      @db.VarChar(10)
-  startDate     DateTime   @db.Date
-  confirmDeadline DateTime @db.Date
-  responseDate  DateTime?   @db.Timestamptz()
+  offerId         String      @id @default(uuid()) @db.Uuid
+  applicationId   String      @unique @db.Uuid
+  status          OfferStatus @default(PENDING)
+  salaryAmount    Int
+  startDate       DateTime    @db.Timestamptz()
+  confirmDeadline DateTime    @db.Timestamptz()
+  responseDate    DateTime?   @db.Timestamptz()
 
   application Application @relation(fields: [applicationId], references: [applicationId], onDelete: Cascade)
 
@@ -245,7 +247,7 @@ enum SalaryType {
 }
 
 enum ExperienceLevel {
-  FRESGRADUATE
+  FRESHGRADUATE
   LESS_THAN_1_YEAR
   ONE_TO_THREE_YEARS
   MORE_THAN_3_YEARS
@@ -253,7 +255,8 @@ enum ExperienceLevel {
 
 enum ApplicationStatus {
   APPLIED
-  REVIEWED
+  INTERVIEW
+  OFFERED
   REJECTED
   ACCEPTED
 }
@@ -268,4 +271,10 @@ enum OfferStatus {
   PENDING
   ACCEPTED
   REJECTED
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELED
 }

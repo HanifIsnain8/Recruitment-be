@@ -16,7 +16,7 @@ class SalaryType(str, Enum):
     FIXED = "FIXED"
 
 class ExperienceLevel(str, Enum):
-    FRESGRADUATE = "FRESGRADUATE"
+    FRESHGRADUATE = "FRESHGRADUATE"
     LESS_THAN_1_YEAR = "LESS_THAN_1_YEAR"
     ONE_TO_THREE_YEARS = "ONE_TO_THREE_YEARS"
     MORE_THAN_3_YEARS = "MORE_THAN_3_YEARS"
@@ -47,8 +47,21 @@ class JobBase(BaseModel):
     experienceLevel: ExperienceLevel
     skills: List[str] = []
     benefitsList: List[str] = []
+    totalApplicants: int
+    status: str
 
-class JobCreate(JobBase):
+class JobCreate(BaseModel):
+    title: str
+    description: str
+    responsibilities: str
+    benefits: str
+    startDate: Optional[datetime] = datetime.utcnow()
+    endDate: datetime 
+    jobType: JobType
+    salaryType: SalaryType
+    experienceLevel: ExperienceLevel
+    skills: List[str] = []
+    benefitsList: List[str] = []
     departmentId: str
     positionId: str
 

@@ -3,13 +3,15 @@ from datetime import datetime, date
 from typing import Optional
 from enum import Enum
 
+from src.schemas.interviewSchema import ApplicationSimple
+
 class OfferStatus(str, Enum):
     PENDING = "PENDING"
     ACCEPTED = "ACCEPTED"
     REJECTED = "REJECTED"
 
 class OfferBase(BaseModel):
-    salaryAmount: str
+    salaryAmount: int
     startDate: date
     confirmDeadline: date
     status: OfferStatus
@@ -17,7 +19,7 @@ class OfferBase(BaseModel):
 
 class OfferCreate(BaseModel):
     applicationId: str
-    salaryAmount: str
+    salaryAmount: int
     startDate: date
     confirmDeadline: date
 
@@ -25,12 +27,19 @@ class OfferData(BaseModel):
     offerId: str
     applicationId: str
     status: OfferStatus
-    salaryAmount: str
+    salaryAmount: int
     startDate: date
     confirmDeadline: date
     responseDate: Optional[datetime] = None
     createdAt: datetime
     updatedAt: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class OfferDataDetail(OfferData):
+    application: Optional[ApplicationSimple] = None
 
     class Config:
         from_attributes = True

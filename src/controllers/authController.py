@@ -55,7 +55,13 @@ class authController:
                 status_code=status.HTTP_401_UNAUTHORIZED
             )
 
-        access_token = create_access_token({"sub": user.userId, "role": user.role})
+        employee = user.employee
+        access_token = create_access_token({
+            "sub": user.userId,
+            "role": user.role,
+            "department": employee.department.departmentName if employee and employee.department else None,
+            "position": employee.position.positionName if employee and employee.position else None
+        })
         user_data = UserPublic.model_validate(user)
 
         return LoginResponse(

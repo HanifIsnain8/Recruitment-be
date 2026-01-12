@@ -3,9 +3,8 @@ from src.utils.response import successResponse, errorResponse
 from src.services.offerService import offerService
 from src.services.applicationService import applicationService
 from src.services.userService import userService
-from src.schemas.offerSchema import OfferCreate, OfferData
+from src.schemas.offerSchema import OfferCreate, OfferData, OfferDataDetail
 from src.utils.email import send_offer_email
-from src.utils.date import to_datetime
 from datetime import datetime
 
 class offerController:
@@ -19,18 +18,22 @@ class offerController:
                     status_code=404
             )
 
-            if app.status == "REJECTED" or app.status == "ACCEPTED":
+            if exitsting_offer := await offerService.getOfferbyApplicationId(data.applicationId):
                 return errorResponse(
-                    message="Cannot schedule interview for rejected or accepted application",
+                    message="Offer already exists for this application",
                     status_code=400
                 )
+
+            if app.status != "INTERVIEW":
+                return errorResponse(
+                    message="Offer can only be created for applications in INTERVIEW stage",
+                    status_code=400
+                )
+
             
             created = await offerService.createOffer(data)
-            if isinstance(created.startDate, datetime):
-                created.startDate = created.startDate.date()
-
-            if isinstance(created.confirmDeadline, datetime):
-                created.confirmDeadline = created.confirmDeadline.date()
+            
+            await applicationService.updateApplicationStatus(data.applicationId,"OFFERED")
 
             email_sent = await send_offer_email(
                 to_email=app.user.email,
@@ -78,6 +81,26 @@ class offerController:
                 message=str(e),
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )    
+        
+    async def getOfferbyJobId(jobId: str):
+        try:
+            offer = await offerService.getOfferbyJobId(jobId)
+            if not offer:
+                return errorResponse(
+                    message="No offers found for this job",
+                    status_code=status.HTTP_404_NOT_FOUND
+                )
+            
+            return successResponse(
+                data=[OfferDataDetail.model_validate(off) for off in offer],
+                message="Offers retrieved successfully",
+                status_code=status.HTTP_200_OK
+            )
+        except Exception as e:
+            return errorResponse(
+                message=str(e),
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
         
     async def rejectOffer(offerId: str,userId: str):
         try:

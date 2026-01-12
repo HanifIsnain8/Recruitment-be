@@ -7,7 +7,8 @@ from src.config.setting import settings
 # Enums
 class ApplicationStatus(str, Enum):
     APPLIED = "APPLIED"
-    REVIEW = "REVIEW"
+    INTERVIEW = "INTERVIEW"
+    OFFERED = "OFFERED"
     REJECTED = "REJECTED"
     ACCEPTED = "ACCEPTED"
 

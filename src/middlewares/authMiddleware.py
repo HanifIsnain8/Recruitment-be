@@ -3,14 +3,22 @@ from src.utils.token import decode_access_token
 from src.services.userService import userService
 from src.utils.response import errorResponse
 
-async def get_current_user(authorization: str = Header(None)):
-    if not authorization or not authorization.startswith("Bearer "):
+from fastapi import Header, HTTPException, status
+
+async def getCurrentUser(authorization: str = Header(None)):
+    if not authorization:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authorization header missing or invalid"
+            detail="Authorization header missing"
         )
 
-    token = authorization.split(" ")[1]
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid authorization scheme"
+        )
+
+    token = authorization.split(" ", 1)[1]
     payload = decode_access_token(token)
 
     if not payload:
@@ -18,26 +26,25 @@ async def get_current_user(authorization: str = Header(None)):
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token"
         )
-    
-    user_id = payload.get("sub")
 
+    user_id = payload.get("sub")
     if not user_id:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Token payload invalid"
+            detail="Invalid token payload"
         )
 
     user = await userService.getUserbyId(user_id)
     if not user:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired token"
         )
-     
+
     return user
 
 
-async def admin_required(current_user=Depends(get_current_user)):
+async def requireAdmin(current_user=Depends(getCurrentUser)):
     if current_user.role != "ADMIN":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -46,7 +53,7 @@ async def admin_required(current_user=Depends(get_current_user)):
     return current_user
 
 
-async def applicant_required(current_user=Depends(get_current_user)):
+async def requireApplicant(current_user=Depends(getCurrentUser)):
     if current_user.role != "APPLICANT":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

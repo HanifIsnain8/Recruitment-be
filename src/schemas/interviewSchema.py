@@ -2,6 +2,15 @@ from pydantic import BaseModel, Field
 from datetime import datetime, date, time
 from typing import Optional
 
+from enum import Enum
+
+class InterviewStatus(str, Enum):
+    SCHEDULED = "SCHEDULED"
+    RESCHEDULED = "RESCHEDULED"
+    COMPLETED = "COMPLETED"
+    CANCELED = "CANCELED"
+
+
 class UserProfileSimple(BaseModel):
     fullName: Optional[str] = None
     phoneNumber: Optional[str] = None
@@ -53,27 +62,38 @@ class ApplicationSimple(BaseModel):
         from_attributes = True
 
 class InterviewCreate(BaseModel):
-    zoomLink: str = Field(..., description="Zoom meeting link")
-    interviewDate: date = Field(..., description="Interview date (YYYY-MM-DD)")
-    interviewTime: time = Field(..., description="Interview time (HH:MM:SS)")
-    applicationId: str = Field(..., description="Application ID")
+    interviewType: str
+    scheduledAt: datetime
+    meetingLink: str 
+    notes: Optional[str] = None
 
     class Config:
         from_attributes = True
 
 class InterviewUpdate(BaseModel):
-    zoomLink: Optional[str] = Field(None, description="Zoom meeting link")
-    interviewDate: Optional[date] = Field(None, description="Interview date (YYYY-MM-DD)")
-    interviewTime: Optional[time] = Field(None, description="Interview time (HH:MM:SS)")
+    interviewType: Optional[str] = None
+    scheduledAt: Optional[datetime] = None
+    meetingLink: Optional[str] = None
+    notes: Optional[str] = None
+    interviewStatus: Optional[InterviewStatus] = None
 
     class Config:
         from_attributes = True
 
+class InterviewReview(BaseModel):
+    notes: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
 class InterviewData(BaseModel):
     interviewId: str
-    zoomLink: str
-    interviewDate: date
-    interviewTime: time
+    interviewType: str
+    interviewStatus: InterviewStatus
+    scheduledAt: datetime
+    meetingLink: Optional[str] = None
+    notes: Optional[str] = None
     applicationId: str
     createdAt: datetime
     updatedAt: datetime
@@ -81,12 +101,14 @@ class InterviewData(BaseModel):
     class Config:
         from_attributes = True
 
+
 class InterviewDetailData(BaseModel):
-    """Detailed interview data with application and job info"""
     interviewId: str
-    zoomLink: str
-    interviewDate: date
-    interviewTime: time
+    interviewType: str
+    interviewStatus: InterviewStatus
+    meetingLink: str
+    notes: Optional[str] = None
+    scheduledAt: datetime
     applicationId: str
     application: Optional[ApplicationSimple] = None
     createdAt: datetime
@@ -94,41 +116,3 @@ class InterviewDetailData(BaseModel):
 
     class Config:
         from_attributes = True
-        json_schema_extra = {
-            "example": {
-                "interviewId": "uuid",
-                "zoomLink": "https://zoom.us/j/123456789",
-                "interviewDate": "2025-01-20",
-                "interviewTime": "14:00:00",
-                "applicationId": "uuid",
-                "application": {
-                    "applicationId": "uuid",
-                    "applicationDate": "2025-01-10T10:00:00Z",
-                    "status": "REVIEWED",
-                    "user": {
-                        "userId": "uuid",
-                        "username": "john_doe",
-                        "email": "john@example.com",
-                        "profile": {
-                            "fullName": "John Doe",
-                            "phoneNumber": "+62812345678"
-                        }
-                    },
-                    "job": {
-                        "jobId": "uuid",
-                        "title": "Senior Backend Developer",
-                        "jobType": "FULLTIME",
-                        "department": {
-                            "departmentId": "uuid",
-                            "departmentName": "Engineering"
-                        },
-                        "position": {
-                            "positionId": "uuid",
-                            "positionName": "Backend Developer"
-                        }
-                    }
-                },
-                "createdAt": "2025-01-15T10:00:00Z",
-                "updatedAt": "2025-01-15T10:00:00Z"
-            }
-        }

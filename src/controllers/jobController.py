@@ -34,6 +34,19 @@ class jobController:
         except Exception as e:
             return errorResponse(str(e))
 
+    async def getAllJobsWithApplications(userId: str):
+        try:
+            jobs = await jobService.getAllJobsWithApplications(userId)
+            if not jobs:
+                return errorResponse(
+                    message="No jobs found",
+                    status_code=status.HTTP_404_NOT_FOUND)
+            return successResponse(
+                message="Jobs with applications retrieved successfully",
+                data=[JobAppliedData.model_validate(job) for job in jobs],
+                status_code=status.HTTP_200_OK)
+        except Exception as e:
+            return errorResponse(str(e))
 
     async def getJobById(job_id: str):
         try:
@@ -72,7 +85,6 @@ class jobController:
                     status_code=status.HTTP_404_NOT_FOUND)
             return successResponse(
                 message="Job deleted successfully",
-                data=JobData.model_validate(deleted_job),
                 status_code=status.HTTP_200_OK)
         except Exception as e:
             return errorResponse(str(e))
