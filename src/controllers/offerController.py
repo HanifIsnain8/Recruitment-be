@@ -72,7 +72,7 @@ class offerController:
                 )
                 
             return successResponse(
-                data=[OfferData.model_validate(off) for off in offer],
+                data=[OfferDataDetail.model_validate(off) for off in offer],
                 message="Offers retrieved successfully",
                 status_code=status.HTTP_200_OK
             )

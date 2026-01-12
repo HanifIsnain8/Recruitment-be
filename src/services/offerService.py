@@ -59,12 +59,28 @@ class offerService:
 
         return offerList
 
-
     async def getOfferbyuserId(userId: str):
         offerList = await db.offer.find_many(
             where={
                 "application": {
                     "userId": userId
+                }
+            },
+            include={
+                "application": {
+                    "include": {
+                        "user": {
+                            "include": {
+                                "profile": True
+                            }
+                        },
+                        "job": {
+                            "include": {
+                                "department": True,
+                                "position": True
+                            }
+                        }
+                    }
                 }
             }
         )

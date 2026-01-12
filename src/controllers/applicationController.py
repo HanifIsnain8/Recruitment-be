@@ -16,7 +16,6 @@ class applicationController:
                     message="Job not found",
                     status_code=status.HTTP_404_NOT_FOUND
                 )
-            print(job)
             if job["status"] != "Open":
                 return errorResponse(
                     message="Cannot apply to a job that is not open",
