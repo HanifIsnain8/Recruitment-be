@@ -2,7 +2,7 @@ from fastapi import status
 from src.utils.response import successResponse, errorResponse
 from src.services.applicationService import applicationService
 from src.services.jobService import jobService
-from src.schemas.applicationSchema import Application, ApplicationData, Application, ApplicationDataWithJob, ApplicationCreate, RejectApplication
+from src.schemas.applicationSchema import Application, ApplicationData, ApplicationDataWithJob, ApplicationCreate, RejectApplication
 from src.utils.file import upload_file
 from src.utils.email import send_application_rejection_email
 from fastapi import UploadFile

@@ -137,6 +137,127 @@ async def send_verification_email(to_email: str, token: str) -> bool:
         logger.error(f"Unexpected error sending email to {to_email}: {e}")
         return False
 
+async def send_reset_password_email(to_email: str, token: str) -> bool:
+    """Send reset password email with HTML template and error handling"""
+
+    if not to_email or not token:
+        logger.error("Email or token is missing")
+        return False
+
+    subject = "Reset Password Anda - RecruitmentJobs"
+    reset_link = f"{settings.FRONTEND_URL}/reset-password/{token}"
+
+    html_body = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+                 margin: 0; padding: 0; background-color: #f5f7fa;">
+        
+        <div style="max-width: 600px; margin: 0 auto; background-color: white;">
+            <!-- Header -->
+            <div style="height: 4px; background: linear-gradient(90deg, #e53935 0%, #ef5350 100%);"></div>
+            
+            <!-- Main content -->
+            <div style="padding: 40px 30px; text-align: center;">
+                
+                <h1 style="color: #e53935; font-size: 26px; font-weight: 700; margin-bottom: 10px;">
+                    Reset Password
+                </h1>
+                
+                <p style="color: #666; font-size: 16px; margin-bottom: 30px;">
+                    Kami menerima permintaan untuk mereset password akun Anda di<br>
+                    <strong>RecruitmentJobs</strong>
+                </p>
+
+                <!-- Icon -->
+                <div style="margin: 30px 0;">
+                    <div style="width: 140px; height: 120px; margin: 0 auto;
+                                background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
+                                border-radius: 15px; display: flex; align-items: center;
+                                justify-content: center; border: 3px solid #e53935;">
+                        <div style="font-size: 42px;">🔐</div>
+                    </div>
+                </div>
+
+                <p style="color: #555; font-size: 15px; line-height: 1.6; margin-bottom: 30px;">
+                    Klik tombol di bawah ini untuk mengatur ulang password Anda.
+                </p>
+
+                <!-- CTA -->
+                <div style="margin: 40px 0;">
+                    <a href="{reset_link}"
+                       style="display: inline-block;
+                              padding: 15px 40px;
+                              background: linear-gradient(135deg, #e53935 0%, #d32f2f 100%);
+                              color: white;
+                              text-decoration: none;
+                              border-radius: 8px;
+                              font-weight: 600;
+                              font-size: 16px;
+                              box-shadow: 0 4px 12px rgba(229, 57, 53, 0.35);">
+                        Reset Password
+                    </a>
+                </div>
+
+                <!-- Security notice -->
+                <div style="margin-top: 30px; padding: 15px;
+                            border-left: 4px solid #ff9800; background-color: #fff8e1;">
+                    <p style="margin: 0; font-size: 12px; color: #e65100; text-align: left;">
+                        <strong>⚠️ Keamanan:</strong><br>
+                        • Link ini hanya berlaku selama <strong>15 menit</strong><br>
+                        • Jika Anda tidak meminta reset password, abaikan email ini<br>
+                        • Jangan bagikan link ini kepada siapa pun
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div style="padding: 20px 30px; background-color: #f8f9fa;
+                        border-top: 1px solid #e0e0e0; text-align: center;">
+                <p style="margin: 0 0 10px 0; font-size: 12px; color: #666;">
+                    © 2024 RecruitmentJobs. Semua hak cipta dilindungi.
+                </p>
+                <p style="margin: 0; font-size: 11px; color: #999;">
+                    Ini adalah email otomatis, mohon jangan membalas.
+                </p>
+            </div>
+
+        </div>
+    </body>
+    </html>
+    """
+
+    try:
+        msg = MIMEText(html_body, "html")
+        msg["Subject"] = subject
+        msg["From"] = f"RecruitmentJobs <{settings.MAIL_USERNAME}>"
+        msg["To"] = to_email
+
+        with smtplib.SMTP(settings.MAIL_SERVER, settings.MAIL_PORT, timeout=30) as server:
+            server.starttls()
+            server.login(settings.MAIL_USERNAME, settings.MAIL_PASSWORD)
+            server.sendmail(settings.MAIL_USERNAME, [to_email], msg.as_string())
+
+        logger.info(f"Reset password email sent successfully to {to_email}")
+        return True
+
+    except smtplib.SMTPAuthenticationError:
+        logger.error(f"SMTP authentication failed for {to_email}")
+        return False
+    except smtplib.SMTPRecipientsRefused:
+        logger.error(f"Recipient refused: {to_email}")
+        return False
+    except smtplib.SMTPServerDisconnected:
+        logger.error("SMTP server disconnected unexpectedly")
+        return False
+    except Exception as e:
+        logger.error(f"Unexpected error sending reset password email to {to_email}: {e}")
+        return False
 
 async def send_interview_schedule_email(
     to_email: str,

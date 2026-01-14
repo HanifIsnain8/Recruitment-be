@@ -23,6 +23,20 @@ class LoginResponse(BaseModel):
     data: UserPublic
     access_token: str
 
+class VerifyEmailRequest(BaseModel):
+    token: str
+
+class ChangePasswordRequest(BaseModel):
+    oldPassword: str
+    newPassword: str
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    newPassword: str
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"

@@ -99,6 +99,13 @@ class userService:
         )
         return updated_user
     
+    async def changePassword(user_id: str, password: str):
+        await db.user.update(
+            where={"userId": user_id},
+            data={"password": hash_password(password)}
+        )
+        return True
+
     async def changeToEmployee(app,offer):
         job = app.job
         userId = app.user.userId

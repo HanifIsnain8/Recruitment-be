@@ -13,10 +13,10 @@ router = APIRouter(prefix="/api/applications", tags=["Applications"])
     status_code=status.HTTP_201_CREATED
 )
 async def create_Application(
-    motivation: Optional[UploadFile] = File(None),
-    cv: Optional[UploadFile] = File(None),
-    portfolio: Optional[UploadFile] = File(None),
     jobId: str = Form(...),
+    motivation: UploadFile | None = File(None),
+    cv: UploadFile | None = File(None),
+    portfolio: UploadFile | None = File(None),
     current_user=Depends(requireApplicant)
 ):
     return await applicationController.createApplication(

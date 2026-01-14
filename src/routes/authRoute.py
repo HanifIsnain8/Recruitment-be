@@ -1,7 +1,9 @@
-from fastapi import APIRouter,status
-from src.schemas.authSchema import RegisterRequest, RegisterResponse,LoginRequest, LoginResponse, resendRequest
+from fastapi import APIRouter, status, Depends
+from src.schemas.authSchema import RegisterRequest, RegisterResponse, LoginRequest, LoginResponse,VerifyEmailRequest, resendRequest, ChangePasswordRequest, ForgotPasswordRequest, ResetPasswordRequest
 from src.schemas.responseSchema import SuccessResponse, ErrorResponse
 from src.controllers.authController import authController
+from src.middlewares.authMiddleware import getCurrentUser
+
 
 router = APIRouter(prefix="/api/auth", tags=["Auth"])
 
@@ -57,3 +59,44 @@ async def verify_email(token):
     },)
 async def resend_verification_email(data: resendRequest):
     return await authController.resend_verification_email(data.email)
+
+@router.put(
+    "/change-password",
+    response_model=SuccessResponse,
+    status_code=status.HTTP_200_OK,
+    responses={
+        200: {"model": SuccessResponse, "description": "Password changed successfully"},
+        401: {"model": ErrorResponse, "description": "Unauthorized"},
+        400: {"model": ErrorResponse, "description": "Old password incorrect"},
+        500: {"model": ErrorResponse, "description": "Internal Server Error"},
+    },
+)
+async def change_password(data: ChangePasswordRequest,current_user=Depends(getCurrentUser)):
+    return await authController.changePassword(current_user.userId, data)
+
+@router.post(
+    "/forgot-password",
+    response_model= SuccessResponse,
+    status_code=status.HTTP_200_OK,
+    responses={
+        200: {"model": SuccessResponse, "description": "Password reset email sent successfully"},
+        404: {"model": ErrorResponse, "description": "User not found"},
+        500: {"model": ErrorResponse, "description": "Internal Server Error"},
+    },
+)
+async def forgot_password(data: ForgotPasswordRequest):
+    return await authController.forgotPassword(data)
+
+@router.post(
+    "/reset-password",
+    response_model=SuccessResponse,
+    status_code=status.HTTP_200_OK,
+    responses={
+        200: {"model": SuccessResponse, "description": "Password changed successfully"},
+        400: {"model": ErrorResponse, "description": "Invalid or expired token"},
+        404: {"model": ErrorResponse, "description": "User not found"},
+        500: {"model": ErrorResponse, "description": "Internal Server Error"},
+    },
+)
+async def reset_password(data: ResetPasswordRequest):
+    return await authController.resetPassword(data)

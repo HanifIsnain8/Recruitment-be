@@ -4,6 +4,8 @@ from pydantic import BaseModel, ConfigDict, field_serializer
 from enum import Enum
 from src.config.setting import settings
 
+BASE_URL = "https://ln02mb2v-8000.asse.devtunnels.ms"
+
 # Enums
 class ApplicationStatus(str, Enum):
     APPLIED = "APPLIED"
@@ -71,6 +73,7 @@ class ApplicationBase(ORMBase):
     cvUrl: Optional[str] = None
     portfolioUrl: Optional[str] = None
 
+
 class ApplicationCreate(BaseModel):
     userId: str
     jobId: str
@@ -100,6 +103,14 @@ class ApplicationData(ApplicationBase):
     updatedAt: datetime
     jobId: str
     user: Optional[UserLite] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+    @field_serializer("motivationUrl", "cvUrl", "portfolioUrl", mode="plain")
+    def add_base_url(self, v):
+        if v and not v.startswith("http"):
+            return f"{BASE_URL}/{v.lstrip('/')}"
+        return v
 
 class ApplicationDataWithJob(ApplicationData):
     job: Optional[JobData] = None

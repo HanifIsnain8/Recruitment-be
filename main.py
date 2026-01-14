@@ -5,8 +5,13 @@ from src.routes import authRoute, jobRoute, userRoute, departmentRoute, position
 from fastapi.exceptions import HTTPException
 from src.schemas.responseSchema import ErrorResponse
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+import os
 
 app = FastAPI()
+
+uploads_dir = os.path.join(os.getcwd(), "uploads")
+os.makedirs(uploads_dir, exist_ok=True)
 
 app.add_middleware(
     CORSMiddleware,
@@ -15,6 +20,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.mount("/uploads", StaticFiles(directory=uploads_dir), name="uploads")
 
 @app.on_event("startup")
 async def startup():
