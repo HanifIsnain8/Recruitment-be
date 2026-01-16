@@ -7,6 +7,7 @@ from src.schemas.interviewSchema import ApplicationSimple
 
 class OfferStatus(str, Enum):
     PENDING = "PENDING"
+    EXPIRED = "EXPIRED"
     ACCEPTED = "ACCEPTED"
     REJECTED = "REJECTED"
 

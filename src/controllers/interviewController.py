@@ -111,6 +111,33 @@ class interviewController:
             status_code=200
         )
     
+    async def rescheduleRequest(interview_id: str):
+        interview = await interviewService.getInterviewById(interview_id)
+        if not interview:
+            return errorResponse("Interview not found", 404)
+            
+        
+        if interview.interviewStatus in ["COMPLETED", "CANCELED"]:
+            return errorResponse(
+                "Interview cannot be rescheduled",
+                400
+            )
+        
+        if interview.interviewStatus == "RESCHEDULE_REQUESTED":
+            return errorResponse(
+                "Reschedule already requested",
+                400
+            )
+        
+        updated = await interviewService.changeInterviewStatus(interview_id, "RESCHEDULE_REQUESTED")
+        if not updated:
+            return errorResponse("Failed to request reschedule", 500)
+
+        return successResponse(
+            message="Reschedule request sent successfully",
+            status_code=200
+        )
+
     async def completeInterview(interview_id: str):
         interview = await interviewService.getInterviewById(interview_id)
         if not interview:

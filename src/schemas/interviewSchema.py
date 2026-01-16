@@ -6,7 +6,7 @@ from enum import Enum
 
 class InterviewStatus(str, Enum):
     SCHEDULED = "SCHEDULED"
-    RESCHEDULED = "RESCHEDULED"
+    RESCHEDULE_REQUESTED = "RESCHEDULE_REQUESTED"
     COMPLETED = "COMPLETED"
     CANCELED = "CANCELED"
 
@@ -62,6 +62,7 @@ class ApplicationSimple(BaseModel):
         from_attributes = True
 
 class InterviewCreate(BaseModel):
+    applicationId: str
     interviewType: str
     scheduledAt: datetime
     meetingLink: str 

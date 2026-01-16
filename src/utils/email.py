@@ -145,7 +145,7 @@ async def send_reset_password_email(to_email: str, token: str) -> bool:
         return False
 
     subject = "Reset Password Anda - RecruitmentJobs"
-    reset_link = f"{settings.FRONTEND_URL}/reset-password/{token}"
+    reset_link = f"{settings.FRONTEND_URL}/reset-password/?token={token}"
 
     html_body = f"""
     <!DOCTYPE html>
@@ -272,6 +272,8 @@ async def send_interview_schedule_email(
         logger.error("Email or interview details are missing")
         return False
     
+    interview_date_fmt = formatDate(interview_date)
+    
     subject = f"Undangan Wawancara - {job_title} - PT. Cybers Blitz Nusantara"
 
     html_body = f"""
@@ -289,7 +291,7 @@ async def send_interview_schedule_email(
 
         <p>Detail Wawancara Anda:</p>
         <ul>
-            <li>Tanggal: {interview_date}</li>
+            <li>Tanggal: {interview_date_fmt}</li>
             <li>Waktu: {interview_time} WIB</li>
             <li>Link Wawancara: <a href="{interview_link}">{interview_link}</a></li>
         </ul>
@@ -357,6 +359,8 @@ async def send_interview_reschedule_email(
     if not to_email or not interview_link or not interview_date or not interview_time:
         logger.error("Missing interview reschedule details")
         return False
+    
+    interview_date_fmt = formatDate(interview_date)
 
     subject = f"Perubahan Jadwal Wawancara - {job_title} - PT. Cybers Blitz Nusantara"
 
@@ -373,7 +377,7 @@ async def send_interview_reschedule_email(
 
         <p>Jadwal Wawancara Terbaru:</p>
         <ul>
-            <li>Tanggal Baru:{interview_date}</li>
+            <li>Tanggal Baru:{interview_date_fmt}</li>
             <li>Waktu Baru:</strong> {interview_time} WIB</li>
             <li>Link Wawancara:</strong> <a href="{interview_link}">{interview_link}</a></li>
         </ul>

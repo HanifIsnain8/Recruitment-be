@@ -6,7 +6,7 @@ from src.schemas.userSchema import UserData
 class userController:
     async def getAllUsers():
         try:
-            users = await userService.getAllUsers()
+            users = await userService.getAllApplicants()
             if not users:
                 return errorResponse(
                     message="No users found",

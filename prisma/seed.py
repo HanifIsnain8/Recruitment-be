@@ -135,6 +135,38 @@ async def main():
         }
     )
 
+    await db.position.create(
+        data={
+            "positionId": "3a9c8c21-2d6c-4b90-8c88-666666666666",
+            "positionName": "HR Manager",
+            "departmentId": hr.departmentId,
+        }
+    )
+
+    await db.position.create(
+        data={
+            "positionId": "3a9c8c21-2d6c-4b90-8c88-666666666666",
+            "positionName": "HR Staff",
+            "departmentId": hr.departmentId,
+        }
+    )
+
+    await db.position.create(
+        data={
+            "positionId": "8c4a7a21-5e2b-44d4-bb91-888888888888",
+            "positionName": "Business Analyst",
+            "departmentId": business.departmentId,
+        }
+    )
+
+    await db.position.create(
+        data={
+            "positionId": "5a9f2d7c-3a2f-4c91-bf21-999999999999",
+            "positionName": "Project Manager",
+            "departmentId": business.departmentId,
+        }
+    )
+
     # ======================
     # JOB
     # ======================

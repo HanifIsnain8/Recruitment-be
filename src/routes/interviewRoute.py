@@ -1,7 +1,7 @@
 from fastapi import APIRouter, status, Depends
 from src.controllers.interviewController import interviewController
-from src.schemas.interviewSchema import InterviewCreate, InterviewData, InterviewDetailData, InterviewReview
-from src.middlewares.authMiddleware import requireAdmin, getCurrentUser
+from src.schemas.interviewSchema import InterviewCreate, InterviewData, InterviewDetailData, InterviewReview, InterviewUpdate
+from src.middlewares.authMiddleware import requireAdmin, getCurrentUser, requireApplicant
 
 router = APIRouter(prefix="/api/interviews", tags=["Interviews"])
 
@@ -28,8 +28,17 @@ async def get_my_interviews(current_user=Depends(getCurrentUser)):
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(requireAdmin)],
 )
-async def update_interview(interview_id: str, interview: InterviewCreate):
+async def update_interview(interview_id: str, interview: InterviewUpdate):
     return await interviewController.updateInterview(interview_id, interview)
+
+@router.put(
+    "/{interview_id}/reschedule-request",
+    response_model=InterviewData,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(requireApplicant)],
+)
+async def reschedule_request(interview_id: str):
+    return await interviewController.rescheduleRequest(interview_id)
 
 @router.put(
     "/{interview_id}/review",

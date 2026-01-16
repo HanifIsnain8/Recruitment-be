@@ -62,6 +62,16 @@ class interviewService:
 
         return updated_interview
     
+    async def changeInterviewStatus(interview_id: str, status: str):
+        updated_interview = await db.interview.update(
+            where={"interviewId": interview_id},
+            data={
+                "interviewStatus": status
+            }
+        )
+
+        return updated_interview
+    
     async def completeInterview(interview_id: str):
         updated_interview = await db.interview.update(
             where={"interviewId": interview_id},
@@ -108,6 +118,9 @@ class interviewService:
                 },
                 "deletedAt": None
             },
+            order={
+                "scheduledAt": "desc"
+            },
             include={
                 "application": {
                     "include": {
@@ -135,6 +148,9 @@ class interviewService:
                     "jobId": job_id
                 },
                 "deletedAt": None
+            },
+            order={
+                "scheduledAt": "desc"
             },
             include={
                 "application": {

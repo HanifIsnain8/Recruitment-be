@@ -1,6 +1,7 @@
 from datetime import datetime, time, date, timezone
+# import pytz
 
-
+# WIB = pytz.timezone("Asia/Jakarta")
 MONTH_ID = {
     1: "Januari", 2: "Februari", 3: "Maret", 4: "April",
     5: "Mei", 6: "Juni", 7: "Juli", 8: "Agustus",
@@ -9,6 +10,11 @@ MONTH_ID = {
 
 def toDatetime(d: date) -> datetime:
     return datetime.combine(d, time.min)
+
+# def to_wib(dt):
+#     if dt.tzinfo is None:
+#         dt = dt.replace(tzinfo=timezone.utc)
+#     return dt.astimezone(WIB)
 
 def splitDatetime(dt: datetime):
     return dt.date(), dt.time().replace(tzinfo=None)

@@ -50,6 +50,7 @@ class UserBase(BaseModel):
     email: EmailStr
     role: Role
     profile: Optional[ProfileBase] = None
+    employee: Optional[EmployeeLite] = None
 
     class Config:
         from_attributes = True

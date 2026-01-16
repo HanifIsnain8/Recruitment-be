@@ -269,12 +269,14 @@ enum LogAction {
 
 enum OfferStatus {
   PENDING
+  EXPIRED
   ACCEPTED
   REJECTED
 }
 
 enum InterviewStatus {
   SCHEDULED
+  RESCHEDULE_REQUESTED
   COMPLETED
   CANCELED
 }

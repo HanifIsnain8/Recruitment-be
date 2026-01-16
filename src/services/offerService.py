@@ -103,3 +103,9 @@ class offerService:
                    "responseDate": datetime.now() }
         )
         return updatedOffer
+    
+    async def markExpired(offerId: str):
+        return await db.offer.update(
+            where={"offerId": offerId},
+            data={"status": "EXPIRED"}
+        )

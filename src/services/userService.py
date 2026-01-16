@@ -31,7 +31,14 @@ class userService:
         return user
 
     async def getUserbyId(id: str):
-        user = await db.user.find_first(where={"userId": id}, include={"profile": True})
+        user = await db.user.find_first(
+            where={"userId": id}, 
+            include={
+                "profile": True,
+                "employee": {
+                    "include": {"department": True, "position": True}
+                }
+                })
         if not user:
             return None
         return user
@@ -56,7 +63,7 @@ class userService:
         )
         return new_user
 
-    async def getAllUsers():
+    async def getAllApplicants():
         users = await db.user.find_many(
             where={
                 "role" : "APPLICANT",

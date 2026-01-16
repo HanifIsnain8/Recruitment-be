@@ -5,7 +5,7 @@ from src.services.applicationService import applicationService
 from src.services.userService import userService
 from src.schemas.offerSchema import OfferCreate, OfferData, OfferDataDetail
 from src.utils.email import send_offer_email
-from datetime import datetime
+from datetime import datetime, timezone
 
 class offerController:
 
@@ -111,6 +111,15 @@ class offerController:
                     status_code=status.HTTP_404_NOT_FOUND
                 )
             
+            today = datetime.now(timezone.utc).date()
+            deadline = offer.confirmDeadline.date()
+            if offer.status == "PENDING" and today > deadline:
+                await offerService.markExpired(offerId)
+                return errorResponse(
+                    message="Offer has expired",
+                    status_code=status.HTTP_410_GONE
+                )
+            
             if offer.status != "PENDING":
                 return errorResponse(
                     message="Offer has already been responded",
@@ -141,6 +150,15 @@ class offerController:
                 return errorResponse(
                     message="Offer not found",
                     status_code=status.HTTP_404_NOT_FOUND
+                )
+            
+            today = datetime.now(timezone.utc).date()
+            deadline = offer.confirmDeadline.date()
+            if offer.status == "PENDING" and today > deadline:
+                await offerService.markExpired(offerId)
+                return errorResponse(
+                    message="Offer has expired",
+                    status_code=status.HTTP_410_GONE
                 )
             
             if offer.status != "PENDING":
