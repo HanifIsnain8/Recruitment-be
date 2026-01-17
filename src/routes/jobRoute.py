@@ -41,7 +41,7 @@ async def get_all_jobs(
     response_model=SuccessResponse[list[JobAppliedData]],
     status_code=status.HTTP_200_OK,
     responses={
-        200: {"model": SuccessResponse[list[JobData]], "description": "Applied jobs retrieved successfully"},
+        200: {"model": SuccessResponse[list[JobAppliedData]], "description": "Applied jobs retrieved successfully"},
         404: {"model": ErrorResponse, "description": "No applied jobs found"},
         500: {"model": ErrorResponse, "description": "Internal Server Error"},
     },
@@ -54,7 +54,7 @@ async def get_all_jobs_with_applications(current_user=Depends(getCurrentUser)):
     response_model=SuccessResponse[list[JobAppliedData]],
     status_code=status.HTTP_200_OK,
     responses={
-        200: {"model": SuccessResponse[list[JobData]], "description": "Applied jobs retrieved successfully"},
+        200: {"model": SuccessResponse[list[JobAppliedData]], "description": "Applied jobs retrieved successfully"},
         404: {"model": ErrorResponse, "description": "No applied jobs found"},
         500: {"model": ErrorResponse, "description": "Internal Server Error"},
     },

@@ -87,17 +87,29 @@ class interviewController:
         )
 
     
-    async def getAllInterviews():
-        interviews = await interviewService.getAllInterviews()
+    async def getAllInterviews(user_id: str | None = None, job_id: str | None = None):
+        try:
+            filter = {}
+            if user_id:
+                filter["application"] = {"userId": user_id}
 
-        return successResponse(
-            message="Interviews retrieved successfully",
-            data=[
-                InterviewDetailData.model_validate(i)
-                for i in interviews
-            ],
-            status_code=200
-        )
+            if job_id:
+                if "application" in filter:
+                    filter["application"]["jobId"] = job_id
+                else:
+                    filter["application"] = {"jobId": job_id}
+            interviews = await interviewService.getAllInterviews(filter)
+
+            return successResponse(
+                message="Interviews retrieved successfully",
+                data=[
+                    InterviewDetailData.model_validate(i)
+                    for i in interviews
+                ],
+                status_code=200
+            )
+        except Exception as e:
+            return errorResponse(str(e))
 
     async def reviewInterview(interview_id: str, data):
         interview = await interviewService.getInterviewById(interview_id)
@@ -152,28 +164,6 @@ class interviewController:
 
     async def getInterviewsByUserId(user_id: str):
         interviews = await interviewService.getInterviewsByUserId(user_id)
-        if not interviews:
-            return errorResponse(
-                "No interviews found for the user",
-                404
-            )
-
-        return successResponse(
-            message="Interviews retrieved successfully",
-            data=[
-                InterviewDetailData.model_validate(i)
-                for i in interviews
-            ],
-            status_code=200
-        )
-
-    async def getInterviewsByJobId(jobId: str):
-        interviews = await interviewService.getInterviewsByJobId(jobId)
-        if not interviews:
-            return errorResponse(
-                "No interviews found for the job",
-                404
-            )
 
         return successResponse(
             message="Interviews retrieved successfully",

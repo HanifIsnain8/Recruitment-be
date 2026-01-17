@@ -31,12 +31,11 @@ class offerService:
         )
         return offer
     
-    async def getOfferbyJobId(jobId: str):
+    async def getAllOffers(filter:  dict):
         offerList = await db.offer.find_many(
             where={
-                "application": {
-                    "jobId": jobId
-                }
+                "deletedAt": None,
+                **filter
             },
             include={
                 "application": {
@@ -58,7 +57,7 @@ class offerService:
         )
 
         return offerList
-
+    
     async def getOfferbyuserId(userId: str):
         offerList = await db.offer.find_many(
             where={
@@ -84,8 +83,6 @@ class offerService:
                 }
             }
         )
-        if not offerList:
-            return None
         return offerList
     
     async def rejectOffer(offerId: str,):

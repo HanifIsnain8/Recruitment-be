@@ -80,22 +80,6 @@ class applicationController:
         except Exception as e:
             return errorResponse(str(e))
         
-    async def getApplicationsByJobId(job_id: str):
-        try:
-            applications = await applicationService.getApplicationsByJobId(job_id)
-            if not applications:
-                return errorResponse(
-                    message="No applications found for this job",
-                    status_code=status.HTTP_404_NOT_FOUND
-                )
-            return successResponse(
-                data=[ApplicationData.model_validate(app) for app in applications],
-                message="Applications retrieved successfully",
-                status_code=status.HTTP_200_OK
-            )
-        except Exception as e:
-            return errorResponse(str(e))
-        
     async def rejectApplication(application_id: str, reject_data: RejectApplication):
         try:
             app = await applicationService.getApplicationById(application_id)

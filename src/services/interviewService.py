@@ -82,10 +82,11 @@ class interviewService:
 
         return updated_interview
     
-    async def getAllInterviews():
+    async def getAllInterviews(filter: dict):
         return await db.interview.find_many(
             where={
-                "deletedAt": None
+                "deletedAt": None,
+                **filter
             },
             order={
                 "scheduledAt": "desc"
@@ -138,35 +139,4 @@ class interviewService:
                     }
                 }
             }
-        )
-
-    
-    async def getInterviewsByJobId(job_id: str):
-        return await db.interview.find_many(
-            where={
-                "application": {
-                    "jobId": job_id
-                },
-                "deletedAt": None
-            },
-            order={
-                "scheduledAt": "desc"
-            },
-            include={
-                "application": {
-                    "include": {
-                        "user": {
-                            "include": {
-                                "profile": True
-                            }
-                        },
-                        "job": {
-                            "include": {
-                                "department": True,
-                                "position": True
-                            }
-                        }
-                    }
-                }
-            },
         )

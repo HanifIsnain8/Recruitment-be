@@ -61,15 +61,33 @@ class offerController:
 
         except Exception as e:
             return errorResponse(str(e))
-        
+
+    async def getAlloffer(user_id: str | None = None, job_id: str | None = None):
+        try:
+            filter = {}
+
+            if user_id:
+                filter["application"] = {"userId": user_id}
+
+            if job_id:
+                if "application" in filter:
+                    filter["application"]["jobId"] = job_id
+                else:
+                    filter["application"] = {"jobId": job_id}
+            
+            offer = await offerService.getAllOffers(filter)
+
+            return successResponse(
+                data=[OfferDataDetail.model_validate(off) for off in offer],
+                message="Offers retrieved successfully",
+                status_code=status.HTTP_200_OK
+            )
+        except Exception as e:
+            return errorResponse(str(e))
+
     async def getAllOfferbyUserId(userId: str):
         try:
             offer = await offerService.getOfferbyuserId(userId)
-            if not offer:
-                return errorResponse(
-                    message="No offers found for this user",
-                    status_code=status.HTTP_404_NOT_FOUND
-                )
                 
             return successResponse(
                 data=[OfferDataDetail.model_validate(off) for off in offer],
@@ -81,27 +99,7 @@ class offerController:
                 message=str(e),
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
             )    
-        
-    async def getOfferbyJobId(jobId: str):
-        try:
-            offer = await offerService.getOfferbyJobId(jobId)
-            if not offer:
-                return errorResponse(
-                    message="No offers found for this job",
-                    status_code=status.HTTP_404_NOT_FOUND
-                )
-            
-            return successResponse(
-                data=[OfferDataDetail.model_validate(off) for off in offer],
-                message="Offers retrieved successfully",
-                status_code=status.HTTP_200_OK
-            )
-        except Exception as e:
-            return errorResponse(
-                message=str(e),
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )
-        
+          
     async def rejectOffer(offerId: str,userId: str):
         try:
             offer = await offerService.getOfferbyId(offerId)
@@ -184,22 +182,3 @@ class offerController:
         except Exception as e:
             return errorResponse(str(e))
         
-    async def getOfferbyUserId(userId: str):
-        try:
-            offer = await offerService.getOfferbyuserId(userId)
-            if not offer:
-                return errorResponse(
-                    message="No offers found for this user",
-                    status_code=status.HTTP_404_NOT_FOUND
-                )
-            
-            return successResponse(
-                data=[OfferData.model_validate(off) for off in offer],
-                message="Offers retrieved successfully",
-                status_code=status.HTTP_200_OK
-            )
-        except Exception as e:
-            return errorResponse(
-                message=str(e),
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
-            )

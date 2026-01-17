@@ -70,7 +70,6 @@ class JobUpdate(BaseModel):
     description: Optional[str] = None
     responsibilities: Optional[str] = None
     benefits: Optional[str] = None
-    startDate: Optional[datetime] = None
     endDate: Optional[datetime] = None
     jobType: Optional[JobType] = None
     salaryType: Optional[SalaryType] = None

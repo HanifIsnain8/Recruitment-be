@@ -71,7 +71,6 @@ class jobController:
                     status_code=status.HTTP_404_NOT_FOUND)
             return successResponse(
                 message="Job updated successfully",
-                data=JobData.model_validate(updated_job),
                 status_code=status.HTTP_200_OK)
         except Exception as e:
             return errorResponse(str(e))

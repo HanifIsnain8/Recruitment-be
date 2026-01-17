@@ -55,22 +55,6 @@ class applicationService:
             return None
         return application
     
-    async def getApplicationsByJobId(job_id: str):
-        applications = await db.application.find_many(
-            where={
-                "jobId": job_id,
-                "deletedAt": None
-            },
-            include={
-                "user": {
-                    "include": { 
-                        "profile": True }
-                },}
-        )
-        if not applications:
-            return None
-        return applications
-    
     async def updateApplicationStatus(application_id: str, status: str):
         updatedApplication = await db.application.update(
             where={

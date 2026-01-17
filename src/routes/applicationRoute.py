@@ -45,13 +45,6 @@ async def get_All_Applications(
 async def get_Application_By_Id(application_id: str):
     return await applicationController.getApplicationById(application_id)
 
-@router.get(
-        "/job/{job_id}",
-        response_model=SuccessResponse[List[ApplicationData]],
-        status_code=status.HTTP_200_OK)
-async def get_Applications_By_JobId(job_id: str):
-    return await applicationController.getApplicationsByJobId(job_id)
-
 @router.post(
     "/{application_id}/reject",
     response_model=SuccessResponse[ApplicationData],

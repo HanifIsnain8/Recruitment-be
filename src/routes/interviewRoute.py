@@ -59,19 +59,13 @@ async def complete_interview(interview_id: str):
     return await interviewController.completeInterview(interview_id)
 
 @router.get(
-    "/job/{job_id}",
-    response_model=list[InterviewDetailData],
-    status_code=status.HTTP_200_OK,
-    dependencies=[Depends(requireAdmin)],
-)
-async def get_interviews_by_job_id(job_id: str):
-    return await interviewController.getInterviewsByJobId(job_id)
-
-@router.get(
     "",
     response_model=list[InterviewDetailData],
     status_code=status.HTTP_200_OK,
     dependencies=[Depends(requireAdmin)],
 )
-async def get_all_interviews():
-    return await interviewController.getAllInterviews()
+async def get_all_interviews(
+        jobId: str | None = None,
+        userId: str | None = None,
+        current_user=Depends(requireAdmin)):
+    return await interviewController.getAllInterviews(job_id=jobId, user_id=userId)
