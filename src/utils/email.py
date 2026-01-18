@@ -265,7 +265,8 @@ async def send_interview_schedule_email(
     fullname: str,
     interview_link: str,
     interview_date: str,
-    interview_time: str
+    interview_time: str,
+    Agenda: str
 ) -> bool:
     
     if not to_email or not interview_link or not interview_date or not interview_time:
@@ -291,6 +292,7 @@ async def send_interview_schedule_email(
 
         <p>Detail Wawancara Anda:</p>
         <ul>
+            <li>Agenda: {Agenda}</li>
             <li>Tanggal: {interview_date_fmt}</li>
             <li>Waktu: {interview_time} WIB</li>
             <li>Link Wawancara: <a href="{interview_link}">{interview_link}</a></li>
@@ -353,7 +355,8 @@ async def send_interview_reschedule_email(
     fullname: str,
     interview_link: str,
     interview_date: str,
-    interview_time: str
+    interview_time: str,
+    Agenda: str
 ) -> bool:
 
     if not to_email or not interview_link or not interview_date or not interview_time:
@@ -377,6 +380,7 @@ async def send_interview_reschedule_email(
 
         <p>Jadwal Wawancara Terbaru:</p>
         <ul>
+            <li>Agenda: {Agenda}</li>
             <li>Tanggal Baru:{interview_date_fmt}</li>
             <li>Waktu Baru:</strong> {interview_time} WIB</li>
             <li>Link Wawancara:</strong> <a href="{interview_link}">{interview_link}</a></li>

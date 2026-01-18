@@ -55,6 +55,13 @@ class applicationService:
             return None
         return application
     
+    async def updateApplication(application_id: str, data: dict):
+        updatedApplication = await db.application.update(
+            where={ "applicationId": application_id },
+            data=data
+        )
+        return updatedApplication
+
     async def updateApplicationStatus(application_id: str, status: str):
         updatedApplication = await db.application.update(
             where={

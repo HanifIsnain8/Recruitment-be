@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from src.config.database import db
-from src.routes import authRoute, jobRoute, userRoute, departmentRoute, positionRoute, applicationRoute, interviewRoute, offerRoute
+from src.routes import authRoute, jobRoute, userRoute, departmentRoute, positionRoute, applicationRoute, interviewRoute, offerRoute, StatsRoute
 from fastapi.exceptions import HTTPException
 from src.schemas.responseSchema import ErrorResponse
 from fastapi.responses import JSONResponse
@@ -54,3 +54,4 @@ app.include_router(jobRoute.router)
 app.include_router(applicationRoute.router)
 app.include_router(interviewRoute.router)
 app.include_router(offerRoute.router)
+app.include_router(StatsRoute.router)

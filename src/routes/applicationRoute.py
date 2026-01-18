@@ -45,6 +45,26 @@ async def get_All_Applications(
 async def get_Application_By_Id(application_id: str):
     return await applicationController.getApplicationById(application_id)
 
+@router.put(
+    "/{application_id}",
+    response_model=SuccessResponse[ApplicationData],
+    status_code=status.HTTP_200_OK
+)
+async def update_application(
+    application_id: str,
+    motivation: UploadFile | None = File(None),
+    cv: UploadFile | None = File(None),
+    portfolio: UploadFile | None = File(None),
+    current_user=Depends(requireApplicant)
+):
+    return await applicationController.updateApplication(
+        application_id=application_id,
+        motivation=motivation,
+        cv=cv,
+        portfolio=portfolio,
+        userId=current_user.userId
+    )
+
 @router.post(
     "/{application_id}/reject",
     response_model=SuccessResponse[ApplicationData],

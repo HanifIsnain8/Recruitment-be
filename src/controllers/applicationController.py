@@ -105,3 +105,55 @@ class applicationController:
             )
         except Exception as e:
             return errorResponse(str(e))
+        
+    async def updateApplication( application_id: str, motivation: UploadFile | None, cv: UploadFile | None, portfolio: UploadFile | None,userId: str):
+        try:
+            app = await applicationService.getApplicationById(application_id)
+            if not app:
+                return errorResponse(
+                    message="Application not found",
+                    status_code=status.HTTP_404_NOT_FOUND
+                )
+            
+            if app.status != "APPLIED":
+                return errorResponse(
+                    message="Cannot update application after review process",
+                    status_code=status.HTTP_400_BAD_REQUEST
+                )
+
+
+            if app.userId != userId:
+                return errorResponse(
+                    message="Forbidden",
+                    status_code=status.HTTP_403_FORBIDDEN
+                )
+
+            data = {}
+
+            if motivation:
+                data["motivationUrl"] = await upload_file(motivation)
+
+            if cv:
+                data["cvUrl"] = await upload_file(cv)
+
+            if portfolio:
+                data["portfolioUrl"] = await upload_file(portfolio)
+
+            if not data:
+                return errorResponse(
+                    message="No file provided for update",
+                    status_code=status.HTTP_400_BAD_REQUEST
+                )
+
+            updated_app = await applicationService.updateApplication(
+                application_id,
+                data
+            )
+
+            return successResponse(
+                data=ApplicationData.model_validate(updated_app),
+                message="Application updated successfully",
+                status_code=status.HTTP_200_OK
+            )
+        except Exception as e:
+            return errorResponse(str(e))

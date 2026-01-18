@@ -4,7 +4,7 @@ from src.services.applicationService import applicationService
 from src.schemas.interviewSchema import InterviewData, InterviewDetailData
 from src.utils.response import errorResponse, successResponse
 from src.utils.email import send_interview_schedule_email, send_interview_reschedule_email
-from src.utils.date import splitDatetime
+from src.utils.date import splitDatetime, to_wib
 
 class interviewController:
 
@@ -27,7 +27,8 @@ class interviewController:
         if not result:
             return errorResponse("Failed to create interview", 500)
 
-        interview_date, interview_time = splitDatetime(result.scheduledAt)
+        dt_wib = to_wib(result.scheduledAt)
+        interview_date, interview_time = splitDatetime(dt_wib)
 
         email_sent = await send_interview_schedule_email(
             to_email=app.user.email,
@@ -35,7 +36,8 @@ class interviewController:
             fullname=app.user.profile.fullName,
             interview_link=result.meetingLink,
             interview_date=interview_date,
-            interview_time=interview_time
+            interview_time=interview_time,
+            Agenda=result.interviewType
         )
 
         if not email_sent:
@@ -68,8 +70,9 @@ class interviewController:
         result = await interviewService.updateInterview(interview_id, data)
         if not result:
             return errorResponse("Interview not found", 404)
-
-        interview_date, interview_time = splitDatetime(result.scheduledAt)
+        
+        dt_wib = to_wib(result.scheduledAt)
+        interview_date, interview_time = splitDatetime(dt_wib)
 
         await send_interview_reschedule_email(
             to_email=app.user.email,
@@ -77,7 +80,8 @@ class interviewController:
             fullname=app.user.profile.fullName,
             interview_link=result.meetingLink,
             interview_date=interview_date,
-            interview_time=interview_time
+            interview_time=interview_time,
+            Agenda=result.interviewType
         )
 
         return successResponse(
@@ -85,7 +89,6 @@ class interviewController:
             message="Interview updated successfully",
             status_code=200
         )
-
     
     async def getAllInterviews(user_id: str | None = None, job_id: str | None = None):
         try:
